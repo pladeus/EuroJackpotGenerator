@@ -786,13 +786,14 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-900 py-5 px-4 text-center text-xs text-slate-500">
-        Eurojackpot Slumpgenerator • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
+        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.5</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
     </footer>
 
     <!-- ========================================================= -->
     <!-- JAVASCRIPT: LOGIK, VIKTAD SLUMP & UI                      -->
     <!-- ========================================================= -->
     <script>
+        const APP_VERSION = 'v1.5';
         const STORAGE_KEY_STATS = 'eurojackpot_custom_stats_v1';
 
         // Historisk dragningsstatistik baserad på euro-jackpot.net/sv/statistik
@@ -966,7 +967,9 @@
                 }
             });
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            try {
+                window.scrollTo(0, 0);
+            } catch (e) {}
 
             if (tabName === 'stats') {
                 renderStatsEditor();
