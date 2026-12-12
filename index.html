@@ -280,6 +280,331 @@
                     </div>
                 </div>
 
+                <!-- Huvudknapp: Slumpa fram rader -->
+                <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+                    <button type="button" onclick="triggerHaptic(18); generateLines()"
+                        class="flex-1 py-3.5 sm:py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition android-ripple">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span id="generate-btn-label">Slumpa ny rad</span>
+                    </button>
+
+                    <button type="button" onclick="copyResultsToClipboard()"
+                        class="py-3 sm:py-4 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs sm:text-sm border border-slate-700 flex items-center justify-center gap-2 transition android-ripple">
+                        <span>📋</span>
+                        <span>Kopiera rader</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resultatpanel: Slumpade rader -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-extrabold text-white">Slumpade rader</h2>
+                        <span id="active-mode-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            🔥 Heta nummer (Statistisk)
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                        <span>🔥 Topp-frekvens</span>
+                        <span>❄️ Sällan dragen</span>
+                        <span>🔒 Låst val</span>
+                    </div>
+                </div>
+
+                <div id="results-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Manuella val: Rutnät för Huvudnummer (1–50) och Stjärnnummer (1–12) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+                <!-- Huvudnummer 1–50 -->
+                <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-white">Välj egna huvudnummer (1–50)</h3>
+                            <p class="text-xs text-slate-400">Tryck på upp till 5 nummer för att låsa dem i dina rader</p>
+                        </div>
+                        <span id="main-lock-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-950 border border-slate-800 text-amber-400 shrink-0">
+                            0 / 5 låsta
+                        </span>
+                    </div>
+                    <div id="grid-main-numbers" class="grid grid-cols-7 sm:grid-cols-10 gap-1.5 sm:gap-2"></div>
+                </div>
+
+                <!-- Stjärnnummer 1–12 -->
+                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-white">Stjärnnummer (1–12)</h3>
+                                <p class="text-xs text-slate-400">Lås upp till 2 stjärnnummer</p>
+                            </div>
+                            <span id="star-lock-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-950 border border-slate-800 text-amber-400 shrink-0">
+                                0 / 2 låsta
+                            </span>
+                        </div>
+                        <div id="grid-star-numbers" class="grid grid-cols-6 sm:grid-cols-4 gap-1.5 sm:gap-2"></div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Hett nummer</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Kallt nummer</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- FLIK 2: SYSTEMSPEL (REDUCERAT & FULLT M-SYSTEM)           -->
+        <!-- ========================================================= -->
+        <section id="view-system" class="hidden space-y-5 sm:space-y-6">
+
+            <!-- Systeminställningar -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white">Systemspel &amp; Rader</h2>
+                        <p class="text-xs text-slate-400">Bygg balanserade reducerade system med valfritt antal rader eller fulla M-system</p>
+                    </div>
+                    <span id="sys-cost-estimate" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        Kostnad: 250 kr (25 kr/rad)
+                    </span>
+                </div>
+
+                <!-- Systemtyp: Reducerat vs Fullt M-system -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" data-sysmode="reduced" onclick="setSystemMode('reduced')"
+                        class="sysmode-btn p-3.5 rounded-xl border text-left transition bg-amber-500/15 border-amber-500 text-amber-300">
+                        <div class="text-sm font-extrabold">⚖️ Reducerat system (Valfritt antal rader)</div>
+                        <p class="text-xs text-slate-300 mt-1">Fördelar alla valda poolnummer jämnt över exakt det antal rader du anger.</p>
+                    </button>
+
+                    <button type="button" data-sysmode="full" onclick="setSystemMode('full')"
+                        class="sysmode-btn p-3.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
+                        <div class="text-sm font-extrabold">🧮 Fullt matematiskt M-system</div>
+                        <p class="text-xs text-slate-400 mt-1">Genererar samtliga matematiska kombinationer ur din valda nummerpool.</p>
+                    </button>
+                </div>
+
+                <!-- Antal rader & Pool-slumpning -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                    <div class="lg:col-span-6 space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Önskat antal rader (1–250)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <div class="grid grid-cols-5 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 flex-1">
+                                <button type="button" data-sysrows="5" onclick="setSystemRowCount(5)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">5</button>
+                                <button type="button" data-sysrows="10" onclick="setSystemRowCount(10)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs bg-amber-500 text-slate-950 transition">10</button>
+                                <button type="button" data-sysrows="15" onclick="setSystemRowCount(15)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">15</button>
+                                <button type="button" data-sysrows="25" onclick="setSystemRowCount(25)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">25</button>
+                                <button type="button" data-sysrows="50" onclick="setSystemRowCount(50)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">50</button>
+                            </div>
+                            <input id="sys-row-input" type="number" min="1" max="250" value="10" oninput="onCustomSystemRowsInput(this.value)"
+                                class="w-20 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-center text-sm font-extrabold text-amber-300 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Slumpa pool efter statistik
+                        </label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 flex-1 min-w-[180px]">
+                                <button type="button" data-sysstrat="hot" onclick="setSystemStrategy('hot')" class="sysstrat-btn py-2 px-2 rounded-lg font-bold text-xs bg-amber-500 text-slate-950 transition">🔥 Heta</button>
+                                <button type="button" data-sysstrat="cold" onclick="setSystemStrategy('cold')" class="sysstrat-btn py-2 px-2 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">❄️ Kalla</button>
+                                <button type="button" data-sysstrat="uniform" onclick="setSystemStrategy('uniform')" class="sysstrat-btn py-2 px-2 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">🎲 Jämn</button>
+                            </div>
+                            <select id="sys-pool-main-size" onchange="randomizeSystemPool()" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200">
+                                <option value="6">6 huvudnr</option>
+                                <option value="7">7 huvudnr</option>
+                                <option value="8" selected>8 huvudnr</option>
+                                <option value="9">9 huvudnr</option>
+                                <option value="10">10 huvudnr</option>
+                                <option value="12">12 huvudnr</option>
+                                <option value="15">15 huvudnr</option>
+                            </select>
+                            <select id="sys-pool-star-size" onchange="randomizeSystemStarPool()" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200">
+                                <option value="2">2 stjärnor</option>
+                                <option value="3" selected>3 stjärnor</option>
+                                <option value="4">4 stjärnor</option>
+                                <option value="5">5 stjärnor</option>
+                                <option value="6">6 stjärnor</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sammanfattningsruta & Åtgärdsknappar -->
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="space-y-0.5">
+                        <div class="text-slate-400">Matematiskt fullt system: <strong id="sys-math-total" class="text-slate-200">168 rader</strong></div>
+                        <div class="text-slate-400">Aktiv generering: <strong id="sys-active-generate-count" class="text-amber-400">10 rader</strong></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-extrabold text-emerald-300" id="sys-total-price-box">250 kr</span>
+                        <button type="button" onclick="randomizeSystemPool()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">
+                            🎲 Slumpa pool
+                        </button>
+                        <button type="button" onclick="clearSystemPool()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold border border-slate-700 transition">
+                            Rensa
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" onclick="triggerHaptic(18); generateSystemLines(false)"
+                    class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition android-ripple">
+                    <span>⚡</span>
+                    <span id="sys-generate-btn-text">Generera reducerat system (10 rader)</span>
+                </button>
+            </div>
+
+            <!-- Välj nummerpool & Kärnnummer (Spik) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-white">Välj nummer till systempoolen</h3>
+                        <p id="sys-core-summary" class="text-xs text-slate-400">Inga kärnnummer valda (alla poolnummer roterar fritt)</p>
+                    </div>
+                    <button id="sys-core-mode-btn" type="button" onclick="toggleCorePickMode()"
+                        class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition">
+                        Klickläge: Välj poolnummer
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-8 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-300">Huvudnummer (minst 5, max 20)</span>
+                            <span id="sys-main-count-badge" class="font-bold text-amber-400">8 valda</span>
+                        </div>
+                        <div id="sys-grid-main" class="grid grid-cols-7 sm:grid-cols-10 gap-1.5"></div>
+                    </div>
+
+                    <div class="lg:col-span-4 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-300">Stjärnnummer (minst 2, max 8)</span>
+                            <span id="sys-star-count-badge" class="font-bold text-amber-400">3 valda</span>
+                        </div>
+                        <div id="sys-grid-star" class="grid grid-cols-6 sm:grid-cols-4 gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Täckningsgrad & Balans -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm sm:text-base font-extrabold text-white">Täckningsgrad per nummer i systemet</h3>
+                    <span id="sys-balance-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        ✓ Perfekt balanserad
+                    </span>
+                </div>
+                <div class="space-y-2">
+                    <div id="sys-coverage-main" class="flex flex-wrap gap-2"></div>
+                    <div id="sys-coverage-star" class="flex flex-wrap gap-2 pt-1"></div>
+                </div>
+            </div>
+
+            <!-- Genererade systemrader & Export -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm sm:text-base font-extrabold text-white">Färdiga systemrader</h3>
+                        <span id="sys-generated-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">10 rader</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="copySystemToClipboard()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">
+                            📋 Kopiera
+                        </button>
+                        <button type="button" onclick="exportSystemFile('txt')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700 transition">
+                            ⬇️ .TXT
+                        </button>
+                        <button type="button" onclick="exportSystemFile('csv')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700 transition">
+                            ⬇️ .CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sys-results-list" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- FLIK 3: STATISTIK & VIKTER (REDIGERBAR)                   -->
+        <!-- ========================================================= -->
+        <section id="view-stats" class="hidden space-y-5 sm:space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white">Statistik &amp; Sannolikhetsvikter</h2>
+                        <p class="text-xs text-slate-400">Baserat på dragningsfrekvenser från euro-jackpot.net/sv/statistik. Du kan redigera valfri siffra nedan.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="saveCustomStats()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                            💾 Spara vikter
+                        </button>
+                        <button type="button" onclick="resetDefaultStats()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">
+                            Återställ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Topplista heta och kalla -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 space-y-1">
+                        <div class="text-xs font-extrabold text-amber-400">🔥 Mest dragna (Heta nummer)</div>
+                        <p id="summary-hot-main" class="text-xs text-slate-300"></p>
+                        <p id="summary-hot-star" class="text-xs text-amber-200/80"></p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950 border border-sky-500/30 space-y-1">
+                        <div class="text-xs font-extrabold text-sky-400">❄️ Minst dragna (Kalla nummer)</div>
+                        <p id="summary-cold-main" class="text-xs text-slate-300"></p>
+                        <p id="summary-cold-star" class="text-xs text-sky-200/80"></p>
+                    </div>
+                </div>
+
+                <!-- Redigerbar frekvenstabell för Stjärnnummer 1–12 -->
+                <div class="space-y-2">
+                    <h3 class="text-sm font-extrabold text-amber-300">Stjärnnummer (1–12) – Antal dragningar</h3>
+                    <div id="stats-star-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+                </div>
+
+                <!-- Redigerbar frekvenstabell för Huvudnummer 1–50 -->
+                <div class="space-y-2 pt-2">
+                    <h3 class="text-sm font-extrabold text-white">Huvudnummer (1–50) – Antal dragningar</h3>
+                    <div id="stats-main-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- FLIK 4: ANDROID-APP, APK-BYGGARE & PWA-INSTALLATION       -->
+        <!-- ========================================================= -->
+        <section id="view-android" class="hidden space-y-5 sm:space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+                <div class="space-y-1">
+                    <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                        <span>📱</span>
+                        <span>Installera som Android-app (.APK eller PWA)</span>
+                    </h2>
+                    <p class="text-xs text-slate-400">Bygg din egen installerbara Android .APK på GitHub eller installera direkt via Chrome.</p>
+                </div>
+
+                <!-- Live PWA-status -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <span id="pwa-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 mt-1.5 shrink-0"></span>
+                        <div class="space-y-0.5">
+                            <div id="pwa-status-title" class="text-sm font-extrabold text-white">Kontrollerar installationsstatus...</div>
+                            <p id="pwa-status-desc" class="text-xs text-slate-400 leading-relaxed">Öppna sidan i Google Chrome på Android för att installera.</p>
+                        </div>
+                    </div>
+                    <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()"
+                        class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs shrink-0 transition android-ripple">
+                        📲 Installera app nu
+                    </button>
+                </div>
+
                 <!-- Bygg en riktig .APK med GitHub Actions + Capacitor -->
                 <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-3">
                     <div class="space-y-1">
@@ -287,15 +612,15 @@
                             <span>📦 Bygg en riktig Android .APK automatiskt på GitHub (Gratis)</span>
                         </h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            Vill du ha en riktig <strong>.apk-fil</strong> som du laddar ner och installerar direkt på telefonen utan Chrome? GitHub kan kompilera hela appen åt dig i molnet på 3 minuter med Capacitor:
+                            Med GitHub Actions + Capacitor kompileras hela denna webbapp till en äkta <strong>.apk-fil</strong> i molnet som du installerar direkt på din Android-mobil:
                         </p>
                     </div>
 
                     <ol class="list-decimal list-inside text-xs text-slate-300 space-y-1.5 leading-relaxed">
                         <li>Ladda ner <strong>package.json</strong> och <strong>build-apk.yml</strong> med knapparna nedan.</li>
                         <li>På GitHub i ditt repository: ladda upp <strong>package.json</strong> i roten (bredvid <code class="text-amber-300">index.html</code>).</li>
-                        <li>Klicka på <strong>Add file &rarr; Create new file</strong>, skriv exakt <code class="text-amber-300">.github/workflows/build-apk.yml</code> som filnamn, klistra in innehållet (eller ladda upp filen) och klicka <strong>Commit changes</strong>.</li>
-                        <li>Gå till fliken <strong>Actions</strong> högst upp på GitHub, öppna körningen <em>Build Android APK</em> och ladda ner din färdiga <strong>eurojackpot-debug.apk</strong> under <em>Artifacts</em> längst ned!</li>
+                        <li>Klicka på <strong>Add file &rarr; Create new file</strong>, skriv exakt <code class="text-amber-300">.github/workflows/build-apk.yml</code> som filnamn, klistra in YAML-koden och klicka <strong>Commit changes</strong>.</li>
+                        <li>Gå till fliken <strong>Actions</strong> högst upp på GitHub, öppna körningen <em>Build Android APK</em> och ladda ner din färdiga <strong>eurojackpot-debug-apk</strong> under <em>Artifacts</em> längst ned!</li>
                     </ol>
 
                     <div class="flex flex-wrap gap-2 pt-1">
@@ -318,10 +643,10 @@
                 <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/30 space-y-3">
                     <div class="space-y-1">
                         <h3 class="text-sm font-extrabold text-amber-300 flex items-center gap-2">
-                            <span>⚙️ Viktigt för GitHub Pages (för att undvika Chrome-genväg)</span>
+                            <span>⚙️ PWA-filer för GitHub Pages</span>
                         </h3>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            Android Chrome kräver att <code class="text-amber-300">manifest.json</code> och <code class="text-amber-300">sw.js</code> ligger som riktiga filer i samma mapp som <code class="text-amber-300">index.html</code> på GitHub (Chrome godkänner inte inbäddade blob-filer för WebAPK). Ladda ner båda filerna nedan och ladda upp dem till ditt GitHub-repository:
+                            Om du även vill köra appen som PWA via GitHub Pages kan du ladda ner <code class="text-amber-300">manifest.json</code>, <code class="text-amber-300">sw.js</code> och ikonerna och lägga bredvid <code class="text-amber-300">index.html</code>:
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -357,68 +682,63 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-900 py-5 px-4 text-center text-xs text-slate-500">
-        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.9</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
+        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v2.1</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
     </footer>
 
     <!-- ========================================================= -->
     <!-- JAVASCRIPT: LOGIK, VIKTAD SLUMP & UI                      -->
     <!-- ========================================================= -->
     <script>
-        const APP_VERSION = 'v1.9';
-        const STORAGE_KEY_STATS = 'eurojackpot_custom_stats_v1';
+        const APP_VERSION = 'v2.1';
+        const STORAGE_KEY_STATS = 'eurojackpot_custom_stats_v2';
 
-        // Historisk dragningsstatistik baserad på euro-jackpot.net/sv/statistik
-        // Huvudnummer (1-50) och Stjärnnummer (1-12)
+        // Historisk frekvensstatistik baserad på euro-jackpot.net/sv/statistik
         const DEFAULT_MAIN_FREQ = {
-            1: 86,  2: 84,  3: 89,  4: 82,  5: 85,  6: 92,  7: 95,  8: 88,  9: 91,  10: 87,
-            11: 93, 12: 85, 13: 88, 14: 94, 15: 86, 16: 91, 17: 103, 18: 89, 19: 96, 20: 109,
-            21: 99, 22: 88, 23: 90, 24: 83, 25: 87, 26: 86, 27: 84, 28: 90, 29: 92, 30: 85,
-            31: 88, 32: 91, 33: 78, 34: 101, 35: 106, 36: 85, 37: 89, 38: 86, 39: 91, 40: 93,
-            41: 84, 42: 87, 43: 82, 44: 88, 45: 90, 46: 83, 47: 86, 48: 76, 49: 98, 50: 85
+            1: 86,  2: 88,  3: 89,  4: 84,  5: 83,  6: 95,  7: 96,  8: 88,  9: 87,  10: 91,
+            11: 101, 12: 90, 13: 93, 14: 94, 15: 89, 16: 97, 17: 92, 18: 95, 19: 98, 20: 105,
+            21: 91, 22: 92, 23: 94, 24: 87, 25: 90, 26: 86, 27: 84, 28: 88, 29: 93, 30: 91,
+            31: 89, 32: 92, 33: 99, 34: 102, 35: 100, 36: 85, 37: 88, 38: 90, 39: 92, 40: 95,
+            41: 87, 42: 89, 43: 91, 44: 90, 45: 94, 46: 86, 47: 88, 48: 81, 49: 103, 50: 85
         };
 
         const DEFAULT_STAR_FREQ = {
-            1: 154, 2: 158, 3: 179, 4: 156, 5: 184, 6: 161,
-            7: 171, 8: 175, 9: 162, 10: 157, 11: 138, 12: 134
+            1: 138, 2: 132, 3: 152, 4: 136, 5: 154, 6: 135,
+            7: 130, 8: 146, 9: 141, 10: 134, 11: 72, 12: 68
         };
 
-        // Applikationens tillstånd (State)
-        let state = {
-            isAndroidOrMobile: false,
-            isAndroid: false,
-            deferredInstallPrompt: null,
+        // Central applikationsstate
+        const state = {
             activeTab: 'generator',
-            mode: 'hot',          // 'hot' | 'cold' | 'uniform'
-            rowCount: 1,          // 1 | 3 | 5 | 10
+            mode: 'hot',
+            rowCount: 1,
             lockedMain: new Set(),
             lockedStar: new Set(),
             mainFreq: { ...DEFAULT_MAIN_FREQ },
             starFreq: { ...DEFAULT_STAR_FREQ },
             generatedRows: [],
-            // Systemspel-state
-            sysMode: 'reduced',       // 'reduced' | 'full'
-            sysStrategy: 'hot',       // 'hot' | 'cold' | 'uniform'
-            sysRowCount: 10,          // Valfritt antal rader (1 - 250)
-            sysPoolMain: new Set([7, 17, 19, 20, 21, 34, 35, 49]),
+            isAndroidOrMobile: false,
+            deferredInstallPrompt: null,
+            // Systemspels-state
+            sysMode: 'reduced',
+            sysStrategy: 'hot',
+            sysRowCount: 10,
+            sysCorePickMode: false,
+            sysPoolMain: new Set([6, 7, 11, 20, 33, 34, 35, 49]),
             sysPoolStar: new Set([3, 5, 8]),
-            sysCoreMain: new Set(),   // Låsta kärnnummer i systemet (max 4)
-            sysCoreStar: new Set(),   // Låsta kärnstjärnor (max 1)
-            sysCorePickMode: false,   // Växlar klickläge mellan "Lägg i pool" och "Sätt kärnnummer"
+            sysCoreMain: new Set(),
+            sysCoreStar: new Set(),
             sysGeneratedRows: []
         };
 
         /**
-         * Känner av om appen körs i Android eller på en mobiltelefon (User-Agent, pekskärm & skärmbredd)
+         * Detekterar Android / mobiltelefon för kompakt skalning
          */
-        function detectMobileEnvironment() {
-            const ua = navigator.userAgent || navigator.vendor || window.opera || '';
-            const isAndroid = /android/i.test(ua);
-            const isMobileUA = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua);
-            const isSmallTouchScreen = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 768) || window.innerWidth < 640;
-
-            state.isAndroid = isAndroid;
-            state.isAndroidOrMobile = isAndroid || isMobileUA || isSmallTouchScreen;
-
+        function detectMobileOrAndroid() {
+            const ua = navigator.userAgent || '';
+            const isAndroid = /Android/i.test(ua);
+            const isMobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+            const isNarrow = window.innerWidth < 640;
+            state.isAndroidOrMobile = isAndroid || isMobileUa || isNarrow;
             if (state.isAndroidOrMobile) {
                 document.documentElement.classList.add('is-mobile-device');
             } else {
@@ -427,85 +747,43 @@
         }
 
         /**
-         * Initiera appen vid sidladdning (med felsäker dubbelkontroll)
-         */
-        let appInitialized = false;
-        function bootstrapApp() {
-            if (appInitialized) return;
-            appInitialized = true;
-            try {
-                detectMobileEnvironment();
-                loadSavedStats();
-                renderNumberGrids();
-                renderStatsEditor();
-                generateLines();
-                initSystemTab();
-                setupAndroidPwaSupport();
-            } catch (err) {
-                console.error('Fel vid initiering av Eurojackpot Generator:', err);
-                showToast('Ett initieringsfel uppstod: ' + (err.message || err), 'warn');
-            }
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bootstrapApp);
-        } else {
-            bootstrapApp();
-        }
-        window.addEventListener('load', bootstrapApp);
-
-        window.addEventListener('resize', () => {
-            const prev = state.isAndroidOrMobile;
-            detectMobileEnvironment();
-            if (prev !== state.isAndroidOrMobile) {
-                renderNumberGrids();
-                renderGeneratedRows();
-                renderSystemGrids();
-                renderSystemResults();
-            }
-        });
-
-        /**
-         * Ger diskret haptisk vibration på Android-enheter vid knapptryck
+         * Diskret haptisk vibration på Android-enheter
          */
         function triggerHaptic(ms = 12) {
             try {
-                if (navigator.vibrate) navigator.vibrate(ms);
+                if (navigator.vibrate) {
+                    navigator.vibrate(ms);
+                }
             } catch (e) {}
         }
 
         /**
-         * Skapar och injicerar ett webbapp-manifest för Android ("Lägg till på startskärmen")
+         * Visar en icke-blockerande toast-notis (ersätter alert)
          */
-        function injectWebManifest() {
-            try {
-                const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230f172a'/%3E%3Ccircle cx='96' cy='96' r='68' fill='%23eab308'/%3E%3Ctext x='96' y='118' font-family='sans-serif' font-weight='900' font-size='64' fill='%230f172a' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E";
-                const manifest = {
-                    name: "Eurojackpot Generator & System",
-                    short_name: "Eurojackpot",
-                    start_url: ".",
-                    display: "standalone",
-                    background_color: "#0b1120",
-                    theme_color: "#0f172a",
-                    orientation: "portrait",
-                    icons: [
-                        { src: svgIcon, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-                        { src: svgIcon, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-                    ]
-                };
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(blob);
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = manifestUrl;
-                document.head.appendChild(link);
-            } catch (err) {
-                console.warn('Kunde inte injicera webbapp-manifest:', err);
-            }
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+                warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+                info: 'bg-slate-900/95 border-slate-700 text-slate-100'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
         }
 
         /**
-         * Växlar mellan de fyra huvudflikarna: 'generator', 'system', 'stats' och 'android'
+         * Växlar aktiv flik i både desktop-meny, mobil toppmeny och Android bottenmeny
          */
         function switchTab(tabName) {
             state.activeTab = tabName;
@@ -514,36 +792,35 @@
             const tabs = ['generator', 'system', 'stats', 'android'];
             tabs.forEach(t => {
                 const view = document.getElementById(`view-${t}`);
-                const deskBtn = document.getElementById(`tab-btn-${t}`);
-                const topMobBtn = document.getElementById(`top-mob-tab-${t}`);
-                const mobBtn = document.getElementById(`mob-tab-${t}`);
-                const mobPill = document.getElementById(`mob-pill-${t}`);
-                const isActive = t === tabName;
-
                 if (view) {
-                    view.classList.toggle('hidden', !isActive);
-                }
-
-                if (deskBtn) {
-                    if (isActive) {
-                        deskBtn.className = t === 'android'
-                            ? 'px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-amber-500 text-slate-950 shadow-sm flex items-center gap-1.5 whitespace-nowrap'
-                            : 'px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-amber-500 text-slate-950 shadow-sm whitespace-nowrap';
+                    if (t === tabName) {
+                        view.classList.remove('hidden');
                     } else {
-                        deskBtn.className = t === 'android'
-                            ? 'px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap'
-                            : 'px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white whitespace-nowrap';
+                        view.classList.add('hidden');
                     }
                 }
 
+                // Desktop-knapp
+                const deskBtn = document.getElementById(`tab-btn-${t}`);
+                if (deskBtn) {
+                    deskBtn.className = t === tabName
+                        ? 'px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-amber-500 text-slate-950 shadow-sm whitespace-nowrap flex items-center gap-1.5'
+                        : 'px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5';
+                }
+
+                // Mobil toppmeny-knapp
+                const topMobBtn = document.getElementById(`top-mob-tab-${t}`);
                 if (topMobBtn) {
-                    topMobBtn.className = isActive
+                    topMobBtn.className = t === tabName
                         ? 'py-1.5 px-1 rounded-lg text-[11px] font-bold text-center truncate transition bg-amber-500 text-slate-950 shadow-sm android-ripple'
                         : 'py-1.5 px-1 rounded-lg text-[11px] font-semibold text-center truncate transition text-slate-300 hover:text-white android-ripple';
                 }
 
+                // Android bottenmeny
+                const mobBtn = document.getElementById(`mob-tab-${t}`);
+                const mobPill = document.getElementById(`mob-pill-${t}`);
                 if (mobBtn && mobPill) {
-                    if (isActive) {
+                    if (t === tabName) {
                         mobBtn.className = 'flex flex-col items-center justify-center gap-1 text-amber-400 font-bold android-ripple';
                         mobPill.className = 'px-3.5 py-1 rounded-full bg-amber-500/20 flex items-center justify-center transition-colors';
                     } else {
@@ -552,34 +829,67 @@
                     }
                 }
             });
-
-            try {
-                window.scrollTo(0, 0);
-            } catch (e) {}
-
-            if (tabName === 'stats') {
-                renderStatsEditor();
-            } else if (tabName === 'system') {
-                renderSystemGrids();
-                updateSystemSummaryUI();
-            }
         }
 
         /**
-         * Delar via Androids inbyggda delningsmeny (Web Share API) eller kopierar till urklipp
+         * Byter slumpningsstrategi ('hot', 'cold', 'uniform')
+         */
+        function setMode(mode) {
+            state.mode = mode;
+            triggerHaptic(10);
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === mode;
+                btn.className = active
+                    ? 'mode-btn p-2 sm:p-3 rounded-xl border text-left transition flex flex-col justify-between bg-amber-500/15 border-amber-500 text-amber-300 android-ripple'
+                    : 'mode-btn p-2 sm:p-3 rounded-xl border text-left transition flex flex-col justify-between bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700 android-ripple';
+            });
+
+            const badge = document.getElementById('active-mode-badge');
+            if (badge) {
+                if (mode === 'hot') {
+                    badge.textContent = '🔥 Heta nummer (Statistisk)';
+                    badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                } else if (mode === 'cold') {
+                    badge.textContent = '❄️ Kalla nummer (Konträr)';
+                    badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30';
+                } else {
+                    badge.textContent = '🎲 Likformig slump';
+                    badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                }
+            }
+
+            generateLines();
+        }
+
+        /**
+         * Byter antal rader i slumpgeneratorn
+         */
+        function setRowCount(count) {
+            state.rowCount = Number(count) || 1;
+            triggerHaptic(10);
+
+            document.querySelectorAll('.row-count-btn').forEach(btn => {
+                const active = Number(btn.dataset.rows) === state.rowCount;
+                btn.className = active
+                    ? 'row-count-btn py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow-sm transition android-ripple'
+                    : 'row-count-btn py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition android-ripple';
+            });
+
+            generateLines();
+        }
+
+        /**
+         * Delar eller kopierar aktuella rader via Android Web Share API eller urklipp
          */
         async function shareOrCopyActiveView() {
-            triggerHaptic(15);
-            const isSystem = state.activeTab === 'system';
-            const rows = isSystem ? state.sysGeneratedRows : state.generatedRows;
+            const rows = state.activeTab === 'system' ? state.sysGeneratedRows : state.generatedRows;
             if (!rows || !rows.length) {
                 showToast('Inga rader att dela ännu.', 'warn');
                 return;
             }
 
-            const title = isSystem
-                ? `Eurojackpot Systemspel (${rows.length} rader)`
-                : `Eurojackpot Rader (${rows.length} st)`;
+            const title = state.activeTab === 'system' ? 'Eurojackpot Systemrader' : 'Eurojackpot Rader';
             const text = `${title}:\n` + rows.map((r, i) =>
                 `Rad ${i + 1}: ${r.main.join(', ')} | ★ ${r.star.join(', ')}`
             ).join('\n');
@@ -593,7 +903,7 @@
                 }
             }
 
-            if (isSystem) {
+            if (state.activeTab === 'system') {
                 copySystemToClipboard();
             } else {
                 copyResultsToClipboard();
@@ -601,95 +911,22 @@
         }
 
         /**
-         * Laddar eventuellt användarredigerad statistik från localStorage
+         * Laddar eventuella sparade statistikvikter från localStorage
          */
         function loadSavedStats() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_STATS);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed.mainFreq && parsed.starFreq) {
-                        state.mainFreq = { ...DEFAULT_MAIN_FREQ, ...parsed.mainFreq };
-                        state.starFreq = { ...DEFAULT_STAR_FREQ, ...parsed.starFreq };
-                    }
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.mainFreq && parsed.starFreq) {
+                    state.mainFreq = { ...DEFAULT_MAIN_FREQ, ...parsed.mainFreq };
+                    state.starFreq = { ...DEFAULT_STAR_FREQ, ...parsed.starFreq };
                 }
             } catch (err) {
                 console.warn('Kunde inte läsa sparad statistik:', err);
             }
         }
 
-        /**
-         * Visar en diskret toast-notis längst ned på skärmen (ersätter alert)
-         */
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colorClass = type === 'warn'
-                ? 'bg-amber-950/95 border-amber-500/50 text-amber-200'
-                : type === 'success'
-                ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
-                : 'bg-slate-800/95 border-slate-600 text-white';
-
-            toast.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colorClass}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 2600);
-        }
-
-        /**
-         * Sätt aktiv slumpningsstrategi ('hot', 'cold', 'uniform')
-         */
-        function setMode(mode) {
-            state.mode = mode;
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                const isSelected = btn.dataset.mode === mode;
-                if (isSelected) {
-                    btn.className = 'mode-btn p-3 rounded-xl border text-left transition flex flex-col justify-between bg-amber-500/15 border-amber-500 text-amber-300';
-                } else {
-                    btn.className = 'mode-btn p-3 rounded-xl border text-left transition flex flex-col justify-between bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700';
-                }
-            });
-
-            const badge = document.getElementById('active-mode-badge');
-            if (mode === 'hot') {
-                badge.textContent = '🔥 Heta nummer (Statistisk)';
-                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
-            } else if (mode === 'cold') {
-                badge.textContent = '❄️ Kalla / Konträr';
-                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30';
-            } else {
-                badge.textContent = '🎲 Likformig slump';
-                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
-            }
-
-            generateLines();
-        }
-
-        /**
-         * Sätt antal rader att generera (1, 3, 5 eller 10)
-         */
-        function setRowCount(count) {
-            state.rowCount = count;
-            document.querySelectorAll('.row-count-btn').forEach(btn => {
-                const isSelected = Number(btn.dataset.rows) === count;
-                btn.className = isSelected
-                    ? 'row-count-btn py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm bg-amber-500 text-slate-950 shadow-sm transition android-ripple'
-                    : 'row-count-btn py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm text-slate-400 hover:text-white transition android-ripple';
-            });
-            generateLines();
-        }
-
-        /**
-         * Returnerar uppsättningar av topp-heta och botten-kalla nummer baserat på nuvarande frekvenstabell
-         */
         function getHotColdSets() {
             const mainSorted = Object.entries(state.mainFreq)
                 .map(([num, freq]) => ({ num: Number(num), freq: Number(freq) }))
@@ -2327,6 +2564,46 @@ jobs:
             }
             state.deferredInstallPrompt = null;
         }
+
+        /**
+         * Huvudinitiering av applikationen
+         */
+        let appInitialized = false;
+        function initApp() {
+            if (appInitialized) return;
+            appInitialized = true;
+
+            try {
+                detectMobileOrAndroid();
+                loadSavedStats();
+                renderNumberGrids();
+                generateLines();
+                initSystemTab();
+                renderStatsEditor();
+                setupAndroidPwaSupport();
+
+                window.addEventListener('resize', () => {
+                    const prev = state.isAndroidOrMobile;
+                    detectMobileOrAndroid();
+                    if (prev !== state.isAndroidOrMobile) {
+                        renderNumberGrids();
+                        renderGeneratedRows();
+                        renderSystemGrids();
+                        renderSystemResults();
+                    }
+                });
+            } catch (err) {
+                console.error('Fel vid start av Eurojackpot Generator:', err);
+                showToast('Ett startfel inträffade: ' + err.message, 'warn');
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+        window.addEventListener('load', initApp);
     </script>
 </body>
 </html>
