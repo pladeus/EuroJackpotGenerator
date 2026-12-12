@@ -789,11 +789,19 @@
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="downloadPwaFile('manifest')"
                             class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700 transition android-ripple">
-                            ⬇️ Ladda ner manifest.json
+                            ⬇️ 1. manifest.json
                         </button>
                         <button type="button" onclick="downloadPwaFile('sw')"
                             class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs border border-slate-700 transition android-ripple">
-                            ⬇️ Ladda ner sw.js
+                            ⬇️ 2. sw.js
+                        </button>
+                        <button type="button" onclick="downloadPwaFile('icon192')"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs border border-slate-700 transition android-ripple">
+                            ⬇️ 3. icon-192.png
+                        </button>
+                        <button type="button" onclick="downloadPwaFile('icon512')"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs border border-slate-700 transition android-ripple">
+                            ⬇️ 4. icon-512.png
                         </button>
                     </div>
                 </div>
@@ -811,14 +819,14 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-900 py-5 px-4 text-center text-xs text-slate-500">
-        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.7</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
+        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.8</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
     </footer>
 
     <!-- ========================================================= -->
     <!-- JAVASCRIPT: LOGIK, VIKTAD SLUMP & UI                      -->
     <!-- ========================================================= -->
     <script>
-        const APP_VERSION = 'v1.7';
+        const APP_VERSION = 'v1.8';
         const STORAGE_KEY_STATS = 'eurojackpot_custom_stats_v1';
 
         // Historisk dragningsstatistik baserad på euro-jackpot.net/sv/statistik
@@ -2569,22 +2577,34 @@
         }
 
         /**
-         * Låter användaren ladda ner manifest.json och sw.js för uppladdning bredvid index.html på GitHub Pages
+         * Låter användaren ladda ner manifest.json, sw.js samt riktiga PNG-ikoner för GitHub Pages
          */
         function downloadPwaFile(type) {
+            if (type === 'icon192' || type === 'icon512') {
+                const size = type === 'icon192' ? 192 : 512;
+                const filename = `icon-${size}.png`;
+                const dataUrl = createPngIconDataUrl(size);
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast(`Laddade ner ${filename} – lägg den bredvid index.html på GitHub!`, 'success');
+                return;
+            }
+
             let content = '';
             let filename = '';
             let mime = 'application/json';
 
             if (type === 'manifest') {
                 filename = 'manifest.json';
-                const icon192 = createPngIconDataUrl(192);
-                const icon512 = createPngIconDataUrl(512);
                 const manifestObj = {
-                    id: './',
-                    name: 'Eurojackpot Generator & System',
+                    id: './index.html',
+                    name: 'Eurojackpot',
                     short_name: 'Eurojackpot',
-                    description: 'Statistikbaserad Eurojackpot slumpgenerator och systembyggare',
+                    description: 'Eurojackpot slumpgenerator och systembyggare',
                     start_url: './index.html',
                     scope: './',
                     display: 'standalone',
@@ -2592,18 +2612,16 @@
                     theme_color: '#0f172a',
                     orientation: 'portrait',
                     icons: [
-                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
-                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+                        { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+                        { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
                     ]
                 };
                 content = JSON.stringify(manifestObj, null, 2);
             } else {
                 filename = 'sw.js';
                 mime = 'application/javascript';
-                content = `const CACHE_NAME = 'eurojackpot-pwa-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+                content = `const CACHE_NAME = 'eurojackpot-pwa-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

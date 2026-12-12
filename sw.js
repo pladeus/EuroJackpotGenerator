@@ -1,5 +1,5 @@
-const CACHE_NAME = 'eurojackpot-pwa-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'eurojackpot-pwa-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
