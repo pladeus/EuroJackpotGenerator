@@ -786,14 +786,14 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-900 py-5 px-4 text-center text-xs text-slate-500">
-        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.5</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
+        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.6</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
     </footer>
 
     <!-- ========================================================= -->
     <!-- JAVASCRIPT: LOGIK, VIKTAD SLUMP & UI                      -->
     <!-- ========================================================= -->
     <script>
-        const APP_VERSION = 'v1.5';
+        const APP_VERSION = 'v1.6';
         const STORAGE_KEY_STATS = 'eurojackpot_custom_stats_v1';
 
         // Historisk dragningsstatistik baserad på euro-jackpot.net/sv/statistik
@@ -856,17 +856,32 @@
         }
 
         /**
-         * Initiera appen vid sidladdning
+         * Initiera appen vid sidladdning (med felsäker dubbelkontroll)
          */
-        window.addEventListener('DOMContentLoaded', () => {
-            detectMobileEnvironment();
-            loadSavedStats();
-            setupAndroidPwaSupport();
-            renderNumberGrids();
-            renderStatsEditor();
-            generateLines();
-            initSystemTab();
-        });
+        let appInitialized = false;
+        function bootstrapApp() {
+            if (appInitialized) return;
+            appInitialized = true;
+            try {
+                detectMobileEnvironment();
+                loadSavedStats();
+                renderNumberGrids();
+                renderStatsEditor();
+                generateLines();
+                initSystemTab();
+                setupAndroidPwaSupport();
+            } catch (err) {
+                console.error('Fel vid initiering av Eurojackpot Generator:', err);
+                showToast('Ett initieringsfel uppstod: ' + (err.message || err), 'warn');
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootstrapApp);
+        } else {
+            bootstrapApp();
+        }
+        window.addEventListener('load', bootstrapApp);
 
         window.addEventListener('resize', () => {
             const prev = state.isAndroidOrMobile;
@@ -2522,21 +2537,12 @@
 
             if ('serviceWorker' in navigator && isHttp) {
                 try {
-                    const swCode = `
-                        const CACHE_NAME = 'ej-generator-v1';
-                        self.addEventListener('install', (event) => {
-                            self.skipWaiting();
-                        });
-                        self.addEventListener('activate', (event) => {
-                            event.waitUntil(self.clients.claim());
-                        });
-                        self.addEventListener('fetch', (event) => {
-                            event.respondWith(
-                                fetch(event.request).catch(() => caches.match(event.request))
-                            );
-                        });
-                    `;
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swLines = [
+                        'self.addEventListener("install", function(e) { self.skipWaiting(); });',
+                        'self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()); });',
+                        'self.addEventListener("fetch", function(e) { e.respondWith(fetch(e.request).catch(function() { return caches.match(e.request); })); });'
+                    ];
+                    const swBlob = new Blob([swLines.join('\n')], { type: 'application/javascript' });
                     const swUrl = URL.createObjectURL(swBlob);
                     await navigator.serviceWorker.register(swUrl);
                 } catch (swErr) {
@@ -2598,3 +2604,6 @@
             }
             state.deferredInstallPrompt = null;
         }
+    </script>
+</body>
+</html>
