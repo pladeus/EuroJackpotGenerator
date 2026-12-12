@@ -280,499 +280,37 @@
                     </div>
                 </div>
 
-                <!-- Primär Slumpknapp -->
-                <div class="pt-0.5 sm:pt-1">
-                    <button type="button" onclick="triggerHaptic(18); generateLines();"
-                        class="w-full py-3 sm:py-4 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm sm:text-lg shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer android-ripple">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                        <span id="generate-btn-label">Slumpa ny rad</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Resultatpanel: Genererade Rader -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                            <span>Slumpade rader</span>
-                            <span id="active-mode-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                Heta nummer
-                            </span>
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">
-                            Låsta nummer markeras med blå ram. <span class="text-amber-400">🔥 = Topp-hett</span>, <span class="text-sky-400">❄️ = Kallt</span>.
-                        </p>
-                    </div>
-
-                    <button type="button" onclick="copyResultsToClipboard()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-2">
-                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        <span>Kopiera rader</span>
-                    </button>
-                </div>
-
-                <!-- Lista med rader -->
-                <div id="results-list" class="space-y-3">
-                    <!-- Fylls dynamiskt av JS -->
-                </div>
-            </div>
-
-            <!-- Manuell Låsning: Rutnät för Huvudnummer (1-50) & Stjärnnummer (1-12) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Huvudnummer 1-50 -->
-                <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                <span>Lås egna huvudnummer</span>
-                                <span id="main-lock-counter" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
-                                    0 / 5 låsta
-                                </span>
-                            </h3>
-                            <p class="text-xs text-slate-400">Tryck på upp till 5 nummer för att behålla dem i varje slumpning.</p>
-                        </div>
-                        <div class="flex items-center gap-3 text-[11px] text-slate-400">
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Hett</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Kallt</span>
-                        </div>
-                    </div>
-
-                    <!-- Rutnät 1-50 -->
-                    <div id="grid-main-numbers" class="grid grid-cols-7 sm:grid-cols-10 gap-1.5 sm:gap-2 pt-1">
-                        <!-- Genereras via JS -->
-                    </div>
-                </div>
-
-                <!-- Stjärnnummer 1-12 -->
-                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3 flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                    <span>Lås stjärnnummer</span>
-                                    <span id="star-lock-counter" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
-                                        0 / 2 låsta
-                                    </span>
-                                </h3>
-                                <p class="text-xs text-slate-400">Välj upp till 2 stjärnnummer (1–12).</p>
-                            </div>
-                        </div>
-
-                        <!-- Rutnät 1-12 -->
-                        <div id="grid-star-numbers" class="grid grid-cols-6 sm:grid-cols-4 lg:grid-cols-3 gap-1.5 sm:gap-2.5 pt-1">
-                            <!-- Genereras via JS -->
-                        </div>
-                    </div>
-
-                    <div class="mt-4 p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs text-slate-400 leading-relaxed">
-                        <strong class="text-slate-200">Tips:</strong> Låser du t.ex. 2 huvudnummer och 1 stjärnnummer slumpar generatorn fram de resterande 3 huvudnumren + 1 stjärnnummer utifrån vald statistikmodell.
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- FLIK 2: SYSTEMSPEL (REDUCERAT & FULLSTÄNDIGT M-SYSTEM)    -->
-        <!-- ========================================================= -->
-        <section id="view-system" class="hidden space-y-6">
-
-            <!-- Steg 1: Välj Systemtyp, Statistikstrategi & Antal rader -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-                            <span>Eurojackpot Systembyggare</span>
-                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                                Valfritt antal rader
-                            </span>
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">
-                            Bygg ett balanserat reducerat system med valfritt antal rader eller generera ett fullständigt matematiskt M-system.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Val av systemläge -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <button type="button" data-sysmode="reduced" onclick="setSystemMode('reduced')" class="sysmode-btn p-3.5 rounded-xl border text-left transition bg-amber-500/15 border-amber-500 text-amber-300">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-sm">🎯 Reducerat system (Valfritt antal rader)</span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">Rekommenderas</span>
-                        </div>
-                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                            Välj en stor nummerpool (6–15 huvudnummer &amp; 2–6 stjärnnummer) och ange exakt hur många unika, jämnt balanserade rader du vill spela (1–250 rader).
-                        </p>
-                    </button>
-
-                    <button type="button" data-sysmode="full" onclick="setSystemMode('full')" class="sysmode-btn p-3.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-sm">🧮 Fullständigt matematiskt M-system</span>
-                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">Alla kombinationer</span>
-                        </div>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                            Genererar samtliga matematiska kombinationer $\binom{H}{5} \times \binom{S}{2}$ ur dina valda nummer (upp till 252 rader, eller ett valt delantal).
-                        </p>
-                    </button>
-                </div>
-
-                <!-- Konfiguration: Strategi för slumpad pool + Antal systemrader -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end pt-1">
-                    <!-- Statistikstrategi för poolslumpning -->
-                    <div class="lg:col-span-5 space-y-2">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">
-                            Statistikvikt vid slumpning av systempool
-                        </label>
-                        <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
-                            <button type="button" data-sysstrat="hot" onclick="setSystemStrategy('hot')" class="sysstrat-btn py-2 px-2 rounded-lg font-bold text-xs bg-amber-500 text-slate-950 transition">
-                                🔥 Heta
-                            </button>
-                            <button type="button" data-sysstrat="cold" onclick="setSystemStrategy('cold')" class="sysstrat-btn py-2 px-2 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">
-                                ❄️ Kalla
-                            </button>
-                            <button type="button" data-sysstrat="uniform" onclick="setSystemStrategy('uniform')" class="sysstrat-btn py-2 px-2 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">
-                                🎲 Jämn
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Valfritt antal rader (aktivt i reducerat läge eller deluttag) -->
-                    <div id="sys-row-count-wrapper" class="lg:col-span-7 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <label for="sys-row-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400">
-                                Önskat antal rader (1 – 250)
-                            </label>
-                            <span id="sys-cost-estimate" class="text-xs font-bold text-amber-400">
-                                Kostnad: 250 kr (25 kr/rad)
-                            </span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div class="grid grid-cols-5 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 flex-1 min-w-[210px]">
-                                <button type="button" data-sysrows="5" onclick="setSystemRowCount(5)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">5</button>
-                                <button type="button" data-sysrows="10" onclick="setSystemRowCount(10)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs bg-amber-500 text-slate-950 transition">10</button>
-                                <button type="button" data-sysrows="15" onclick="setSystemRowCount(15)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">15</button>
-                                <button type="button" data-sysrows="25" onclick="setSystemRowCount(25)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">25</button>
-                                <button type="button" data-sysrows="50" onclick="setSystemRowCount(50)" class="sysrows-btn py-1.5 rounded-lg font-bold text-xs text-slate-400 hover:text-white transition">50</button>
-                            </div>
-                            <div class="flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-700">
-                                <span class="text-xs text-slate-400 font-semibold">Valfritt:</span>
-                                <input id="sys-row-input" type="number" min="1" max="250" value="10" oninput="onCustomSystemRowsInput(this.value)"
-                                    class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-extrabold text-sm text-amber-300 focus:outline-none focus:border-amber-500">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Steg 2: Välj Systempool (Huvudnummer & Stjärnnummer + Kärnnummer) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Huvudnummerpool 1-50 -->
-                <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                <span>Systempool: Huvudnummer (1–50)</span>
-                                <span id="sys-main-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
-                                    8 valda
-                                </span>
-                            </h3>
-                            <p class="text-xs text-slate-400">
-                                Tryck för att lägga till/ta bort i poolen. Dubbelklicka (eller tryck på 🔒-knappen) för att göra ett nummer till <strong class="text-sky-400">kärnnummer</strong> som ingår i varje rad.
-                            </p>
-                        </div>
-
-                        <div class="flex items-center gap-1.5">
-                            <select id="sys-pool-main-size" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-500">
-                                <option value="6">Pool: 6 nr</option>
-                                <option value="7">Pool: 7 nr</option>
-                                <option value="8" selected>Pool: 8 nr</option>
-                                <option value="9">Pool: 9 nr</option>
-                                <option value="10">Pool: 10 nr</option>
-                                <option value="12">Pool: 12 nr</option>
-                                <option value="15">Pool: 15 nr</option>
-                            </select>
-                            <button type="button" onclick="randomizeSystemPool()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700 transition flex items-center gap-1.5">
-                                <span>🎲 Slumpa pool</span>
-                            </button>
-                            <button type="button" onclick="clearSystemPool()" class="px-2.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-rose-400 font-semibold text-xs border border-slate-800 transition">
-                                Rensa
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Rutnät 1-50 för systempool -->
-                    <div id="sys-grid-main" class="grid grid-cols-7 sm:grid-cols-10 gap-1.5 sm:gap-2 pt-1">
-                        <!-- Genereras via JS -->
-                    </div>
-
-                    <!-- Kärnnummer-hanterare -->
-                    <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div class="flex items-center gap-2 text-slate-300">
-                            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold">🔒 Kärnnummer (Spik)</span>
-                            <span id="sys-core-summary" class="text-slate-400">Inga kärnnummer valda (alla poolnummer roterar fritt)</span>
-                        </div>
-                        <button type="button" onclick="toggleCorePickMode()" id="sys-core-mode-btn" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 hover:text-white text-[11px] sm:text-xs font-semibold transition">
-                            Klickläge: Välj poolnummer
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Stjärnnummerpool 1-12 -->
-                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3 flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                    <span>Stjärnnummerpool</span>
-                                    <span id="sys-star-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
-                                        3 valda
-                                    </span>
-                                </h3>
-                                <p class="text-xs text-slate-400">Välj 2–6 stjärnnummer (1–12).</p>
-                            </div>
-                            <select id="sys-pool-star-size" onchange="randomizeSystemStarPool()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-500">
-                                <option value="2">2 stjärnor</option>
-                                <option value="3" selected>3 stjärnor</option>
-                                <option value="4">4 stjärnor</option>
-                                <option value="5">5 stjärnor</option>
-                                <option value="6">6 stjärnor</option>
-                            </select>
-                        </div>
-
-                        <!-- Rutnät 1-12 för systemstjärnor -->
-                        <div id="sys-grid-star" class="grid grid-cols-6 sm:grid-cols-4 lg:grid-cols-3 gap-1.5 sm:gap-2.5 pt-1">
-                            <!-- Genereras via JS -->
-                        </div>
-                    </div>
-
-                    <!-- Kombinatorisk info-box -->
-                    <div class="mt-4 p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
-                        <div class="flex items-center justify-between text-slate-400">
-                            <span>Matematiskt max (M-system):</span>
-                            <span id="sys-math-total" class="font-extrabold text-white">168 rader</span>
-                        </div>
-                        <div class="flex items-center justify-between text-slate-400">
-                            <span>Valt antal att generera:</span>
-                            <span id="sys-active-generate-count" class="font-extrabold text-amber-400">10 rader</span>
-                        </div>
-                        <div class="flex items-center justify-between text-slate-400 pt-1 border-t border-slate-800/80">
-                            <span>Beräknad insats (25 kr/rad):</span>
-                            <span id="sys-total-price-box" class="font-extrabold text-emerald-400">250 kr</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Primär Generera System-knapp -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <button type="button" onclick="generateSystemLines()" class="flex-1 py-3 sm:py-4 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm sm:text-lg shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer android-ripple">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                    <span id="sys-generate-btn-text">Generera systemrader</span>
-                </button>
-            </div>
-
-            <!-- Täckningsgrad & Balansöversikt -->
-            <div id="sys-coverage-panel" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                    <div>
-                        <h3 class="text-base font-bold text-white">Täckningsgrad &amp; Balans i genererat system</h3>
-                        <p class="text-xs text-slate-400">Visar hur många rader varje valt nummer förekommer i (för jämn vinstchans).</p>
-                    </div>
-                    <span id="sys-balance-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                        Balanserad fördelning
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                    <div class="md:col-span-8 space-y-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Huvudnummer i systemet</span>
-                        <div id="sys-coverage-main" class="flex flex-wrap gap-2">
-                            <!-- Fylls via JS -->
-                        </div>
-                    </div>
-                    <div class="md:col-span-4 space-y-2 md:border-l md:border-slate-800 md:pl-4">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Stjärnnummer i systemet</span>
-                        <div id="sys-coverage-star" class="flex flex-wrap gap-2">
-                            <!-- Fylls via JS -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Genererade Systemrader + Export (Urklipp, TXT, CSV) -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                            <span>Systemrader</span>
-                            <span id="sys-generated-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                10 rader
-                            </span>
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Alla rader är unika och sorterade i stigande ordning.</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="copySystemToClipboard()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                            <span>Kopiera alla</span>
-                        </button>
-                        <button type="button" onclick="exportSystemFile('txt')" class="px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-200 text-xs font-semibold border border-slate-700 transition">
-                            Exportera .TXT
-                        </button>
-                        <button type="button" onclick="exportSystemFile('csv')" class="px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-emerald-300 text-xs font-semibold border border-slate-700 transition">
-                            Exportera .CSV
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Lista över genererade systemrader -->
-                <div id="sys-results-list" class="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
-                    <!-- Genereras via JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- FLIK 3: STATISTIK & VIKTER (REDIGERBAR)                   -->
-        <!-- ========================================================= -->
-        <section id="view-stats" class="hidden space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-lg space-y-4">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-white">Historisk Dragningsfrekvens &amp; Vikter</h2>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-                            Förinställd med historisk statistik från Eurojackpot (bl.a. heta nummer som <strong class="text-amber-400">20, 35, 17, 34, 21</strong> och stjärnnummer <strong class="text-amber-400">5, 3, 8, 7</strong>). Du kan själv justera antalet dragningar nedan om du hämtar färska siffror från <a href="https://www.euro-jackpot.net/sv/statistik" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline hover:text-amber-300">euro-jackpot.net/sv/statistik</a>.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button type="button" onclick="saveCustomStats()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition shadow-sm">
-                            Spara ändringar
-                        </button>
-                        <button type="button" onclick="resetDefaultStats()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition">
-                            Återställ standard
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Sammanfattning Heta & Kalla -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                            <span>🔥</span> Mest dragna (Heta enligt nuvarande tabell)
-                        </h3>
-                        <p id="summary-hot-main" class="text-sm text-slate-200 font-medium"></p>
-                        <p id="summary-hot-star" class="text-xs text-slate-400"></p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-                            <span>❄️</span> Minst dragna (Kalla enligt nuvarande tabell)
-                        </h3>
-                        <p id="summary-cold-main" class="text-sm text-slate-200 font-medium"></p>
-                        <p id="summary-cold-star" class="text-xs text-slate-400"></p>
-                    </div>
-                </div>
-
-                <!-- Tabell för Stjärnnummer 1-12 -->
-                <div class="space-y-3 pt-2">
-                    <h3 class="text-base font-bold text-white">Stjärnnummer (1–12) — Antal dragningar &amp; Sannolikhetsvikt</h3>
-                    <div id="stats-star-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-                        <!-- Fylls av JS -->
-                    </div>
-                </div>
-
-                <!-- Tabell för Huvudnummer 1-50 -->
-                <div class="space-y-3 pt-4 border-t border-slate-800">
-                    <h3 class="text-base font-bold text-white">Huvudnummer (1–50) — Antal dragningar &amp; Sannolikhetsvikt</h3>
-                    <div id="stats-main-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 gap-2.5">
-                        <!-- Fylls av JS -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- FLIK 3: ANDROID & MOBILINSTALLATIONSGUIDE                 -->
-        <!-- ========================================================= -->
-        <section id="view-android" class="hidden space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-lg space-y-5">
-                <div class="flex items-start gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                    </div>
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-white">Installera som fristående app (PWA) på Android</h2>
-                        <p class="text-sm text-slate-300 mt-1">
-                            För att Android ska installera sidan som en riktig helskärmsapp (och inte bara en Chrome-genväg) krävs PNG-ikoner, Service Worker och att filen öppnas via en webbadress (<code class="text-amber-300">https://</code>).
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Direktknapp för PWA-installation + Statuskontroll -->
-                <div id="pwa-install-box" class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- Bygg en riktig .APK med GitHub Actions + Capacitor -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-3">
                     <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span id="pwa-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                            <h3 id="pwa-status-title" class="text-sm font-bold text-white">Kontrollerar installationsstöd...</h3>
-                        </div>
-                        <p id="pwa-status-desc" class="text-xs text-slate-400 leading-relaxed">
-                            Väntar på webbläsarens installationssignal.
-                        </p>
-                    </div>
-                    <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()" disabled
-                        class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-extrabold text-xs sm:text-sm transition shrink-0 shadow-md android-ripple">
-                        📲 Installera app nu
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center">1</div>
-                        <h3 class="font-bold text-white text-sm">Öppna via HTTPS-länk</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Om du öppnar en nedladdad <code>.html</code>-fil direkt från telefonens filhanterare (<code>file://</code>) tillåter Android bara en bokmärkesgenväg. Lägg upp filen på t.ex. GitHub Pages, Netlify eller en webbserver med <strong>https://</strong>.
+                        <h3 class="text-sm font-extrabold text-emerald-300 flex items-center gap-2">
+                            <span>📦 Bygg en riktig Android .APK automatiskt på GitHub (Gratis)</span>
+                        </h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Vill du ha en riktig <strong>.apk-fil</strong> som du laddar ner och installerar direkt på telefonen utan Chrome? GitHub kan kompilera hela appen åt dig i molnet på 3 minuter med Capacitor:
                         </p>
                     </div>
 
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center">2</div>
-                        <h3 class="font-bold text-white text-sm">Tryck på "Installera app"</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Öppna länken i <strong>Google Chrome</strong> på Android. Tryck på knappen <strong>"Installera app nu"</strong> ovan eller välj <strong>⋮ → Installera app</strong> (inte bara <em>Lägg till på startskärmen</em>).
-                        </p>
-                    </div>
+                    <ol class="list-decimal list-inside text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                        <li>Ladda ner <strong>package.json</strong> och <strong>build-apk.yml</strong> med knapparna nedan.</li>
+                        <li>På GitHub i ditt repository: ladda upp <strong>package.json</strong> i roten (bredvid <code class="text-amber-300">index.html</code>).</li>
+                        <li>Klicka på <strong>Add file &rarr; Create new file</strong>, skriv exakt <code class="text-amber-300">.github/workflows/build-apk.yml</code> som filnamn, klistra in innehållet (eller ladda upp filen) och klicka <strong>Commit changes</strong>.</li>
+                        <li>Gå till fliken <strong>Actions</strong> högst upp på GitHub, öppna körningen <em>Build Android APK</em> och ladda ner din färdiga <strong>eurojackpot-debug.apk</strong> under <em>Artifacts</em> längst ned!</li>
+                    </ol>
 
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center">3</div>
-                        <h3 class="font-bold text-white text-sm">Starta i helskärm</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Android bygger då ett riktigt app-paket (WebAPK) med egen <strong>EJ-ikon</strong> i applådan som öppnas i helskärm utan adressfält och fungerar offline.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center">1</div>
-                        <h3 class="font-bold text-white text-sm">Öppna i Google Chrome</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Öppna sidan i <strong>Chrome</strong> (eller Samsung Internet / Edge) på din Android-telefon eller surfplatta.
-                        </p>
-                    </div>
-
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center">2</div>
-                        <h3 class="font-bold text-white text-sm">Tryck på menyknappen (⋮)</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Tryck på de <strong>tre prickarna</strong> uppe i högra hörnet av webbläsaren och välj <strong>"Lägg till på startskärmen"</strong> (eller <em>"Installera app"</em>).
-                        </p>
-                    </div>
-
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center">3</div>
-                        <h3 class="font-bold text-white text-sm">Starta från hemskärmen</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            En egen <strong>EJ-ikon</strong> skapas bland dina appar. När du öppnar den körs generatorn i helskärm utan adressfält och kommer ihåg dina sparade statistikvikter!
-                        </p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="downloadApkBuilderFile('package')"
+                            class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition android-ripple">
+                            ⬇️ 1. Ladda ner package.json
+                        </button>
+                        <button type="button" onclick="downloadApkBuilderFile('workflow')"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs border border-slate-700 transition android-ripple">
+                            ⬇️ 2. Ladda ner build-apk.yml
+                        </button>
+                        <button type="button" onclick="copyWorkflowYamlToClipboard()"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs border border-slate-700 transition android-ripple">
+                            📋 Kopiera YAML-kod för GitHub
+                        </button>
                     </div>
                 </div>
 
@@ -819,14 +357,14 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-900 py-5 px-4 text-center text-xs text-slate-500">
-        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.8</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
+        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.9</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
     </footer>
 
     <!-- ========================================================= -->
     <!-- JAVASCRIPT: LOGIK, VIKTAD SLUMP & UI                      -->
     <!-- ========================================================= -->
     <script>
-        const APP_VERSION = 'v1.8';
+        const APP_VERSION = 'v1.9';
         const STORAGE_KEY_STATS = 'eurojackpot_custom_stats_v1';
 
         // Historisk dragningsstatistik baserad på euro-jackpot.net/sv/statistik
@@ -2652,6 +2190,125 @@ self.addEventListener('fetch', (event) => {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showToast(`Laddade ner ${filename} – ladda upp den bredvid index.html på GitHub!`, 'success');
+        }
+
+        /**
+         * Returnerar innehållet för GitHub Actions-arbetsflödet som bygger en riktig Android .APK
+         */
+        function getApkBuilderFiles() {
+            const packageJson = JSON.stringify({
+                name: 'eurojackpot-generator',
+                version: '1.9.0',
+                description: 'Eurojackpot Slumpgenerator & Systembyggare',
+                private: true,
+                dependencies: {
+                    '@capacitor/android': '^6.1.2',
+                    '@capacitor/core': '^6.1.2'
+                },
+                devDependencies: {
+                    '@capacitor/cli': '^6.1.2'
+                }
+            }, null, 2);
+
+            const workflowYaml = `name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Hämta källkod
+        uses: actions/checkout@v4
+
+      - name: Installera Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Installera Java 17 (för Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Förbered webbfiler i www-mappen
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          [ -f manifest.json ] && cp manifest.json www/manifest.json || true
+          [ -f sw.js ] && cp sw.js www/sw.js || true
+          [ -f icon-192.png ] && cp icon-192.png www/icon-192.png || true
+          [ -f icon-512.png ] && cp icon-512.png www/icon-512.png || true
+
+      - name: Initiera Capacitor & lägg till Android
+        run: |
+          npm install
+          npx cap init "Eurojackpot" "se.eurojackpot.generator" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Bygg Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Ladda upp färdig APK som Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eurojackpot-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+`;
+            return { packageJson, workflowYaml };
+        }
+
+        /**
+         * Laddar ner package.json eller build-apk.yml för automatisk APK-kompilering på GitHub
+         */
+        function downloadApkBuilderFile(type) {
+            const { packageJson, workflowYaml } = getApkBuilderFiles();
+            const isPkg = type === 'package';
+            const content = isPkg ? packageJson : workflowYaml;
+            const filename = isPkg ? 'package.json' : 'build-apk.yml';
+            const mime = isPkg ? 'application/json' : 'text/yaml';
+
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Laddade ner ${filename}!`, 'success');
+        }
+
+        /**
+         * Kopierar YAML-koden för .github/workflows/build-apk.yml till urklipp
+         */
+        function copyWorkflowYamlToClipboard() {
+            const { workflowYaml } = getApkBuilderFiles();
+            const textArea = document.createElement('textarea');
+            textArea.value = workflowYaml;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('YAML-koden är kopierad! Klistra in i .github/workflows/build-apk.yml på GitHub.', 'success');
+            } catch (err) {
+                showToast('Kunde inte kopiera automatiskt.', 'warn');
+            } finally {
+                document.body.removeChild(textArea);
+            }
         }
 
         /**
