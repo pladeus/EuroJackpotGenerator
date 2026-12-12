@@ -2342,6 +2342,47 @@
         }
 
         /**
+         * Exporterar systemrader som .TXT eller .CSV-fil
+         */
+        function exportSystemFile(format) {
+            if (!state.sysGeneratedRows.length) {
+                showToast('Generera ett system först innan du exporterar.', 'warn');
+                return;
+            }
+
+            let content = '';
+            let mimeType = 'text/plain;charset=utf-8';
+            let filename = `eurojackpot_system_${state.sysGeneratedRows.length}_rader.txt`;
+
+            if (format === 'csv') {
+                mimeType = 'text/csv;charset=utf-8';
+                filename = `eurojackpot_system_${state.sysGeneratedRows.length}_rader.csv`;
+                const header = 'Rad;Nummer 1;Nummer 2;Nummer 3;Nummer 4;Nummer 5;Stjärna 1;Stjärna 2';
+                const rows = state.sysGeneratedRows.map((r, i) =>
+                    `${i + 1};${r.main.join(';')};${r.star.join(';')}`
+                );
+                content = '\uFEFF' + [header, ...rows].join('\n');
+            } else {
+                const header = `Eurojackpot Systemspel (${state.sysGeneratedRows.length} rader)`;
+                const rows = state.sysGeneratedRows.map((r, i) =>
+                    `Rad ${String(i + 1).padStart(3, '0')}: ${r.main.map(n => String(n).padStart(2, '0')).join(' ')}  |  ★ ${r.star.map(s => String(s).padStart(2, '0')).join(' ')}`
+                );
+                content = [header, '-----------------------------------------', ...rows].join('\n');
+            }
+
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Laddade ner ${filename}`, 'success');
+        }
+
+        /**
          * Ritar en skarp PNG-ikon via HTML5 Canvas (krävs av Android Chrome för riktig WebAPK-installation)
          */
         function createPngIconDataUrl(size) {
