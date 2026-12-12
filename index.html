@@ -10,6 +10,9 @@
     <meta name="description" content="Eurojackpot slumpgenerator baserad på historisk statistik med möjlighet att låsa egna nummer. Anpassad för webb och Android.">
     <title>Eurojackpot Slumpgenerator &amp; Statistik</title>
 
+    <!-- Statisk länk till manifest.json på GitHub Pages (krävs för Android WebAPK) -->
+    <link rel="manifest" href="./manifest.json">
+
     <!-- Inbäddad SVG-ikon som favicon & touch-ikon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='60%25' stop-color='%23eab308'/%3E%3Cstop offset='100%25' stop-color='%23a16207'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='36' fill='url(%23g)'/%3E%3Ctext x='50' y='61' font-family='sans-serif' font-weight='900' font-size='34' fill='%230f172a' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='36' fill='%23eab308'/%3E%3Ctext x='50' y='61' font-family='sans-serif' font-weight='900' font-size='34' fill='%230f172a' text-anchor='middle'%3EEJ%3C/text%3E%3C/svg%3E">
@@ -773,6 +776,28 @@
                     </div>
                 </div>
 
+                <!-- Ladda ner manifest.json & sw.js för GitHub Pages (för äkta Android WebAPK) -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/30 space-y-3">
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+                            <span>⚙️ Viktigt för GitHub Pages (för att undvika Chrome-genväg)</span>
+                        </h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Android Chrome kräver att <code class="text-amber-300">manifest.json</code> och <code class="text-amber-300">sw.js</code> ligger som riktiga filer i samma mapp som <code class="text-amber-300">index.html</code> på GitHub (Chrome godkänner inte inbäddade blob-filer för WebAPK). Ladda ner båda filerna nedan och ladda upp dem till ditt GitHub-repository:
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="downloadPwaFile('manifest')"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700 transition android-ripple">
+                            ⬇️ Ladda ner manifest.json
+                        </button>
+                        <button type="button" onclick="downloadPwaFile('sw')"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs border border-slate-700 transition android-ripple">
+                            ⬇️ Ladda ner sw.js
+                        </button>
+                    </div>
+                </div>
+
                 <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs sm:text-sm text-amber-200 flex items-start gap-3">
                     <span class="text-lg leading-none">💡</span>
                     <div>
@@ -786,14 +811,14 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-900 py-5 px-4 text-center text-xs text-slate-500">
-        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.6</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
+        Eurojackpot Slumpgenerator <span class="text-amber-400/90 font-bold">v1.7</span> • Optimerad för Android &amp; Webb • Statistikdata kan redigeras lokalt
     </footer>
 
     <!-- ========================================================= -->
     <!-- JAVASCRIPT: LOGIK, VIKTAD SLUMP & UI                      -->
     <!-- ========================================================= -->
     <script>
-        const APP_VERSION = 'v1.6';
+        const APP_VERSION = 'v1.7';
         const STORAGE_KEY_STATS = 'eurojackpot_custom_stats_v1';
 
         // Historisk dragningsstatistik baserad på euro-jackpot.net/sv/statistik
@@ -2476,45 +2501,6 @@
                 return;
             }
 
-            // 1. Injicera Manifest med PNG-ikoner och absolut start_url
-            try {
-                const icon192 = createPngIconDataUrl(192);
-                const icon512 = createPngIconDataUrl(512);
-                const startUrl = window.location.protocol.startsWith('http')
-                    ? window.location.href.split('#')[0]
-                    : './';
-
-                const manifest = {
-                    id: 'eurojackpot-generator-pwa',
-                    name: 'Eurojackpot Generator & System',
-                    short_name: 'Eurojackpot',
-                    description: 'Statistikbaserad Eurojackpot slumpgenerator och systembyggare',
-                    start_url: startUrl,
-                    scope: window.location.protocol.startsWith('http') ? './' : undefined,
-                    display: 'standalone',
-                    display_override: ['standalone', 'minimal-ui'],
-                    background_color: '#0b1120',
-                    theme_color: '#0f172a',
-                    orientation: 'portrait',
-                    icons: [
-                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
-                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-                    ]
-                };
-
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(manifestBlob);
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = manifestUrl;
-                document.head.appendChild(link);
-            } catch (err) {
-                console.warn('Kunde inte skapa PNG-manifest:', err);
-            }
-
-            // 2. Registrera Service Worker (krav för att Chrome på Android ska visa "Installera app")
             const isHttp = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
             const isInIframe = window.self !== window.top;
 
@@ -2522,7 +2508,7 @@
                 if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
                 if (statusTitle) statusTitle.textContent = 'Öppnad som lokal fil (file://) – kräver webbadress (HTTPS)';
                 if (statusDesc) {
-                    statusDesc.textContent = 'Android Chrome blockerar app-installation för lokala HTML-filer av säkerhetsskäl. Ladda upp filen till en gratis HTTPS-sida (t.ex. Netlify Drop eller GitHub Pages) och öppna länken i Chrome.';
+                    statusDesc.textContent = 'Android Chrome blockerar app-installation för lokala HTML-filer av säkerhetsskäl. Ladda upp filen till GitHub Pages och öppna länken i Chrome.';
                 }
                 return;
             }
@@ -2535,18 +2521,12 @@
                 }
             }
 
+            // Registrera riktig sw.js från servern (krävs av Android Chrome för att bygga WebAPK)
             if ('serviceWorker' in navigator && isHttp) {
                 try {
-                    const swLines = [
-                        'self.addEventListener("install", function(e) { self.skipWaiting(); });',
-                        'self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()); });',
-                        'self.addEventListener("fetch", function(e) { e.respondWith(fetch(e.request).catch(function() { return caches.match(e.request); })); });'
-                    ];
-                    const swBlob = new Blob([swLines.join('\n')], { type: 'application/javascript' });
-                    const swUrl = URL.createObjectURL(swBlob);
-                    await navigator.serviceWorker.register(swUrl);
+                    await navigator.serviceWorker.register('./sw.js');
                 } catch (swErr) {
-                    console.warn('Service Worker kunde inte registreras via Blob URL:', swErr);
+                    console.warn('Kunde inte registrera ./sw.js (kontrollera att sw.js är uppladdad på GitHub):', swErr);
                 }
             }
 
@@ -2576,16 +2556,84 @@
                 showToast('Eurojackpot-appen är nu installerad!', 'success');
             });
 
-            // Om beforeinstallprompt inte triggas inom 2.5 sek (t.ex. iOS eller redan tillagd)
+            // Om beforeinstallprompt inte triggas inom 2.5 sek
             setTimeout(() => {
                 if (!state.deferredInstallPrompt && isHttp && !isInIframe) {
                     if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
                     if (statusTitle) statusTitle.textContent = 'Installera via Chrome-menyn (⋮)';
                     if (statusDesc) {
-                        statusDesc.textContent = 'Tryck på ⋮ uppe till höger i Chrome och välj "Installera app". (Obs: Vissa webbläsare kräver att manifest och service worker ligger som separata filer på en HTTPS-domän för WebAPK).';
+                        statusDesc.textContent = 'Kontrollera att manifest.json och sw.js är uppladdade bredvid index.html på GitHub, ta bort eventuell gammal genväg på startskärmen, ladda om sidan och välj ⋮ -> Installera app.';
                     }
                 }
             }, 2500);
+        }
+
+        /**
+         * Låter användaren ladda ner manifest.json och sw.js för uppladdning bredvid index.html på GitHub Pages
+         */
+        function downloadPwaFile(type) {
+            let content = '';
+            let filename = '';
+            let mime = 'application/json';
+
+            if (type === 'manifest') {
+                filename = 'manifest.json';
+                const icon192 = createPngIconDataUrl(192);
+                const icon512 = createPngIconDataUrl(512);
+                const manifestObj = {
+                    id: './',
+                    name: 'Eurojackpot Generator & System',
+                    short_name: 'Eurojackpot',
+                    description: 'Statistikbaserad Eurojackpot slumpgenerator och systembyggare',
+                    start_url: './index.html',
+                    scope: './',
+                    display: 'standalone',
+                    background_color: '#0b1120',
+                    theme_color: '#0f172a',
+                    orientation: 'portrait',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+                    ]
+                };
+                content = JSON.stringify(manifestObj, null, 2);
+            } else {
+                filename = 'sw.js';
+                mime = 'application/javascript';
+                content = `const CACHE_NAME = 'eurojackpot-pwa-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
+  );
+});
+`;
+            }
+
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Laddade ner ${filename} – ladda upp den bredvid index.html på GitHub!`, 'success');
         }
 
         /**
