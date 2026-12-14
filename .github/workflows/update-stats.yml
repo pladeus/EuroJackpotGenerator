@@ -4,7 +4,7 @@ on:
   schedule:
     # Körs kl. 06:30 UTC (07:30 svensk vintertid / 08:30 sommartid) varje onsdag (3) och lördag (6)
     - cron: '30 6 * * 3,6'
-  workflow_dispatch: # Gör att du även kan starta körningen manuellt med en knapp
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,12 +15,12 @@ jobs:
 
     steps:
       - name: Hämta repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Installera Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Hämta senaste statistik från euro-jackpot.net
         run: node fetch-stats.mjs
