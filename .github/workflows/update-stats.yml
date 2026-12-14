@@ -1,0 +1,34 @@
+name: Uppdatera Eurojackpot Statistik
+
+on:
+  schedule:
+    # Körs kl. 06:30 UTC (07:30 svensk vintertid / 08:30 sommartid) varje onsdag (3) och lördag (6)
+    - cron: '30 6 * * 3,6'
+  workflow_dispatch: # Gör att du även kan starta körningen manuellt med en knapp
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Hämta repository
+        uses: actions/checkout@v4
+
+      - name: Installera Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Hämta senaste statistik från euro-jackpot.net
+        run: node fetch-stats.mjs
+
+      - name: Spara uppdaterad stats.json till GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          git diff --staged --quiet || git commit -m "Uppdatera Eurojackpot-statistik"
+          git push
