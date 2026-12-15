@@ -970,9 +970,14 @@
 
                 <div class="inset-box" style="border-color:rgba(52,211,153,0.35);">
                     <strong style="font-size:13px;color:var(--emerald);">📦 Bygg Android .APK manuellt via GitHub Actions</strong>
-                    <p class="sub-text" style="margin-bottom:10px;">
-                        Arbetsflödet använder <code style="color:var(--amber);">workflow_dispatch</code> så det körs endast när du manuellt startar bygget.
+                    <p class="sub-text" style="margin-bottom:8px;">
+                        Arbetsflödet använder <code style="color:var(--amber);">workflow_dispatch</code> och sätter automatiskt nytt versionsnummer för varje bygge.
                     </p>
+                    <div style="font-size:11px;color:#cbd5e1;background:#070b14;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-bottom:10px;line-height:1.5;">
+                        <strong>Viktigt vid installation på mobilen:</strong><br>
+                        1. <strong>Avinstallera alltid den gamla Eurojackpot-appen</strong> från mobilen först (annars blockerar Android installationen p.g.a. ny debug-signatur).<br>
+                        2. Packa upp zip-filen från GitHub och öppna <code style="color:var(--amber);">app-debug.apk</code> via telefonens <strong>Filer</strong>-app.
+                    </div>
                     <div class="flex-wrap-gap">
                         <button type="button" onclick="downloadApkBuilderFile('package')" class="btn-secondary m3-press" style="background:#059669;border-color:#059669;">
                             ⬇️ Ladda ner package.json
@@ -995,7 +1000,7 @@
     </main>
 
     <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v3.2</strong> • Blixtsnabb Offline-först Android APK &amp; Webb
+        Eurojackpot Generator <strong style="color:var(--amber);">v3.3</strong> • Blixtsnabb Offline-först Android APK &amp; Webb
     </footer>
 
     <!-- ========================================================= -->
@@ -2093,7 +2098,7 @@
         function getApkBuilderFiles() {
             const packageJson = JSON.stringify({
                 name: 'eurojackpot-generator',
-                version: '3.1.0',
+                version: '3.3.0',
                 description: 'Eurojackpot Slumpgenerator & Systembyggare',
                 private: true,
                 dependencies: {
@@ -2143,6 +2148,11 @@ jobs:
           npx cap init "Eurojackpot" "se.eurojackpot.generator" --web-dir www
           npx cap add android
           npx cap sync android
+
+      - name: Uppdatera versionskod & nätverksbehörighet
+        run: |
+          sed -i "s/versionCode 1/versionCode \${{ github.run_number }}/g" android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "3.3.\${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
