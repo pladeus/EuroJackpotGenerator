@@ -720,6 +720,25 @@
                 <div id="results-list" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
 
+            <!-- SPARADE FAVORITRADER -->
+            <div class="m3-card" style="border-color:rgba(251,191,36,0.35);">
+                <div class="flex-between">
+                    <div class="flex-wrap-gap">
+                        <h2 class="h2-title">⭐ Sparade rader</h2>
+                        <span id="saved-rows-badge" class="pill pill-emerald">0 sparade</span>
+                    </div>
+                    <div class="flex-wrap-gap">
+                        <button id="btn-copy-saved" type="button" onclick="copySavedRowsToClipboard()" disabled class="btn-secondary m3-press" style="padding:7px 10px;">
+                            📋 Kopiera sparade
+                        </button>
+                        <button id="btn-clear-saved" type="button" onclick="clearAllSavedRows()" disabled class="btn-secondary m3-press" style="padding:7px 10px;color:var(--rose);">
+                            Rensa alla
+                        </button>
+                    </div>
+                </div>
+                <div id="saved-rows-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
             <div class="two-col-grid">
                 <div class="m3-card">
                     <div class="flex-between">
@@ -1000,7 +1019,7 @@
     </main>
 
     <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v3.4</strong> • Blixtsnabb Offline-först Android APK &amp; Webb
+        Eurojackpot Generator <strong style="color:var(--amber);">v3.5</strong> • Blixtsnabb Offline-först Android APK &amp; Webb
     </footer>
 
     <!-- ========================================================= -->
@@ -1008,6 +1027,7 @@
     <!-- ========================================================= -->
     <script>
         const STORAGE_KEY_STATS = 'eurojackpot_custom_stats_v3';
+        const STORAGE_KEY_SAVED_ROWS = 'eurojackpot_saved_favorite_rows_v1';
         const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // Cacha hämtad stats.json i 6 timmar för 0 ms uppstart
         const IS_SANDBOX_PREVIEW = window.location.protocol === 'about:' || window.location.protocol === 'blob:';
 
@@ -1038,6 +1058,7 @@
             mainFreq: { ...DEFAULT_MAIN_FREQ },
             starFreq: { ...DEFAULT_STAR_FREQ },
             generatedRows: [],
+            savedRows: [],
             isAndroidOrMobile: false,
             deferredInstallPrompt: null,
             sysMode: 'reduced',
@@ -1413,6 +1434,9 @@
             const { hotMain, coldMain, hotStar, coldStar } = getHotColdSets();
 
             container.innerHTML = state.generatedRows.map((row, idx) => {
+                const sig = `${row.main.join('-')}|${row.star.join('-')}`;
+                const isAlreadySaved = state.savedRows.some(s => s.sig === sig);
+
                 const mainBallsHtml = row.main.map(num => {
                     const isLocked = state.lockedMain.has(num);
                     const icon = isLocked ? '🔒' : hotMain.has(num) ? '🔥' : coldMain.has(num) ? '❄️' : '';
@@ -1429,13 +1453,163 @@
 
                 return `
                     <div class="result-row-card">
-                        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-                            <span style="font-size:11px;font-weight:800;color:#64748b;width:24px;flex-shrink:0;">#${idx + 1}</span>
-                            <div style="display:flex;align-items:center;gap:5px;">${mainBallsHtml}</div>
+                        <div style="display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;">
+                            <span style="font-size:11px;font-weight:800;color:#64748b;width:22px;flex-shrink:0;">#${idx + 1}</span>
+                            <div style="display:flex;align-items:center;gap:4px;">${mainBallsHtml}</div>
                         </div>
-                        <div style="display:flex;align-items:center;gap:5px;border-left:1px solid #1e293b;padding-left:8px;flex-shrink:0;">
-                            ${starBallsHtml}
+                        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                            <div style="display:flex;align-items:center;gap:4px;border-left:1px solid #1e293b;padding-left:7px;">
+                                ${starBallsHtml}
+                            </div>
+                            <button type="button" onclick="saveGeneratedRow(${idx})" aria-label="Spara rad"
+                                class="btn-secondary m3-press"
+                                style="padding:6px 9px;font-size:11px;border-radius:10px;${isAlreadySaved ? 'background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;' : 'color:var(--amber);'}">
+                                ${isAlreadySaved ? '✓ Sparad' : '⭐ Spara'}
+                            </button>
                         </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ============================================================= */
+        /* SPARADE FAVORITRADER (LOCALSTORAGE + ENSTAKA RADERING)        */
+        /* ============================================================= */
+
+        function loadSavedFavoriteRows() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SAVED_ROWS);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    state.savedRows = parsed.filter(r => Array.isArray(r.main) && Array.isArray(r.star));
+                }
+            } catch (e) {}
+        }
+
+        function persistSavedFavoriteRows() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SAVED_ROWS, JSON.stringify(state.savedRows));
+            } catch (e) {}
+        }
+
+        function saveRowObject(rowObj, sourceLabel = 'Slump') {
+            if (!rowObj || !Array.isArray(rowObj.main) || !Array.isArray(rowObj.star)) return;
+            const mainSorted = [...rowObj.main].sort((a, b) => a - b);
+            const starSorted = [...rowObj.star].sort((a, b) => a - b);
+            const sig = `${mainSorted.join('-')}|${starSorted.join('-')}`;
+
+            if (state.savedRows.some(r => r.sig === sig)) {
+                showToast('Den här raden finns redan i dina sparade rader!');
+                return;
+            }
+
+            const nowStr = new Date().toLocaleString('sv-SE', {
+                month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+            });
+
+            state.savedRows.unshift({
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                sig,
+                main: mainSorted,
+                star: starSorted,
+                source: sourceLabel,
+                savedAt: nowStr
+            });
+
+            persistSavedFavoriteRows();
+            triggerHaptic(12);
+            renderSavedRows();
+            renderGeneratedRows();
+            renderSystemResults();
+            showToast('⭐ Raden sparades i dina favoriter!');
+        }
+
+        function saveGeneratedRow(idx) {
+            const row = state.generatedRows[idx];
+            if (row) saveRowObject(row, 'Slump');
+        }
+
+        function saveSystemRow(idx) {
+            const row = state.sysGeneratedRows[idx];
+            if (row) saveRowObject(row, 'System');
+        }
+
+        function deleteSavedRow(id) {
+            const before = state.savedRows.length;
+            state.savedRows = state.savedRows.filter(r => r.id !== id);
+            if (state.savedRows.length === before) return;
+
+            persistSavedFavoriteRows();
+            triggerHaptic(10);
+            renderSavedRows();
+            renderGeneratedRows();
+            renderSystemResults();
+            showToast('Raden raderades.');
+        }
+
+        function clearAllSavedRows() {
+            if (!state.savedRows.length) return;
+            state.savedRows = [];
+            persistSavedFavoriteRows();
+            triggerHaptic(14);
+            renderSavedRows();
+            renderGeneratedRows();
+            renderSystemResults();
+            showToast('Alla sparade rader har rensats.');
+        }
+
+        function copySavedRowsToClipboard() {
+            if (!state.savedRows.length) return;
+            const lines = state.savedRows.map((row, idx) =>
+                `Rad ${idx + 1}: ${row.main.join(', ')}  |  Stjärnnummer: ${row.star.join(', ')}`
+            );
+            copyTextFallback(`Mina sparade Eurojackpot-rader:\n${lines.join('\n')}`, `Kopierade ${state.savedRows.length} sparade rader!`);
+        }
+
+        function renderSavedRows() {
+            const container = document.getElementById('saved-rows-list');
+            const badge = document.getElementById('saved-rows-badge');
+            const copyBtn = document.getElementById('btn-copy-saved');
+            const clearBtn = document.getElementById('btn-clear-saved');
+            if (!container) return;
+
+            const count = state.savedRows.length;
+            if (badge) badge.textContent = `${count} ${count === 1 ? 'sparad' : 'sparade'}`;
+            if (copyBtn) copyBtn.disabled = count === 0;
+            if (clearBtn) clearBtn.disabled = count === 0;
+
+            if (count === 0) {
+                container.innerHTML = `
+                    <div class="inset-box" style="text-align:center;padding:14px;">
+                        <p class="sub-text" style="margin:0;">Inga sparade rader ännu. Tryck på <strong style="color:var(--amber);">⭐ Spara</strong> bredvid en rad du gillar!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.savedRows.map((row, idx) => {
+                const mainHtml = row.main.map(num => `<div class="ball-circle ball-main">${num}</div>`).join('');
+                const starHtml = row.star.map(num => `<div class="ball-circle ball-star">${num}</div>`).join('');
+
+                return `
+                    <div class="result-row-card" style="border-color:rgba(251,191,36,0.25);">
+                        <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;">
+                            <div style="display:flex;align-items:center;gap:6px;overflow-x:auto;">
+                                <span style="font-size:11px;font-weight:800;color:var(--amber);width:22px;flex-shrink:0;">#${idx + 1}</span>
+                                <div style="display:flex;align-items:center;gap:4px;">${mainHtml}</div>
+                                <div style="display:flex;align-items:center;gap:4px;border-left:1px solid #1e293b;padding-left:7px;flex-shrink:0;">
+                                    ${starHtml}
+                                </div>
+                            </div>
+                            <span style="font-size:10px;color:var(--text-dim);padding-left:28px;">Sparad ${row.savedAt} • ${row.source || 'Slump'}</span>
+                        </div>
+                        <button type="button" onclick="deleteSavedRow('${row.id}')" aria-label="Radera rad"
+                            class="btn-secondary m3-press"
+                            style="padding:7px 9px;border-radius:10px;color:var(--rose);border-color:rgba(253,164,175,0.35);flex-shrink:0;"
+                            title="Radera den här raden">
+                            🗑️
+                        </button>
                     </div>
                 `;
             }).join('');
@@ -2025,6 +2199,9 @@
             }
 
             container.innerHTML = state.sysGeneratedRows.map((row, idx) => {
+                const sig = `${row.main.join('-')}|${row.star.join('-')}`;
+                const isAlreadySaved = state.savedRows.some(s => s.sig === sig);
+
                 const mainHtml = row.main.map(num => {
                     const isCore = state.sysCoreMain.has(num);
                     return `<span class="ball-circle ${isCore ? 'ball-locked-ring' : 'ball-main'}" style="${isCore ? 'background:#38bdf8;color:#070b14;' : ''}">${num}</span>`;
@@ -2037,12 +2214,19 @@
 
                 return `
                     <div class="result-row-card">
-                        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-                            <span style="font-size:11px;font-weight:800;color:#64748b;width:24px;flex-shrink:0;">#${idx + 1}</span>
-                            <div style="display:flex;align-items:center;gap:5px;">${mainHtml}</div>
+                        <div style="display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;">
+                            <span style="font-size:11px;font-weight:800;color:#64748b;width:22px;flex-shrink:0;">#${idx + 1}</span>
+                            <div style="display:flex;align-items:center;gap:4px;">${mainHtml}</div>
                         </div>
-                        <div style="display:flex;align-items:center;gap:5px;border-left:1px solid #1e293b;padding-left:8px;flex-shrink:0;">
-                            ${starHtml}
+                        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                            <div style="display:flex;align-items:center;gap:4px;border-left:1px solid #1e293b;padding-left:7px;">
+                                ${starHtml}
+                            </div>
+                            <button type="button" onclick="saveSystemRow(${idx})" aria-label="Spara systemrad"
+                                class="btn-secondary m3-press"
+                                style="padding:6px 8px;font-size:11px;border-radius:10px;${isAlreadySaved ? 'background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;' : 'color:var(--amber);'}">
+                                ${isAlreadySaved ? '✓' : '⭐'}
+                            </button>
                         </div>
                     </div>
                 `;
@@ -2245,9 +2429,11 @@ jobs:
                 detectMobileOrAndroid();
                 styleNavButtons();
                 styleControlButtons();
+                loadSavedFavoriteRows();
                 const hasFreshCache = loadSavedStats();
                 renderNumberGrids();
                 generateLines();
+                renderSavedRows();
                 initSystemTab();
                 renderStatsEditor();
                 setupAndroidPwaSupport();
