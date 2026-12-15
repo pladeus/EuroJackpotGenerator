@@ -14,10 +14,10 @@ jobs:
       - name: Installera Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
 
-      - name: Installera Java 17 (för Android Gradle)
-        uses: actions/setup-java@v5
+      - name: Installera Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -26,10 +26,9 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          [ -f stats.json ] && cp stats.json www/stats.json || true
           [ -f manifest.json ] && cp manifest.json www/manifest.json || true
           [ -f sw.js ] && cp sw.js www/sw.js || true
-          [ -f icon-192.png ] && cp icon-192.png www/icon-192.png || true
-          [ -f icon-512.png ] && cp icon-512.png www/icon-512.png || true
 
       - name: Initiera Capacitor & lägg till Android
         run: |
@@ -38,14 +37,19 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Uppdatera versionskod & nätverksbehörighet
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "3.3.${{ github.run_number }}"/g' android/app/build.gradle
+
       - name: Bygg Android APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Ladda upp färdig APK som Artifact
-        uses: actions/upload-artifact@v5
+      - name: Ladda upp färdig APK
+        uses: actions/upload-artifact@v4
         with:
           name: eurojackpot-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
