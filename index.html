@@ -866,7 +866,7 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="button" onclick="syncLiveStats(true)" class="btn-secondary">🔄 Synka GitHub</button>
-                        <button type="button" onclick="toggleStatsSort()" id="btn-stats-sort" class="btn-secondary">🔥 Sortera: Hetast</button>
+                        <button type="button" onclick="toggleStatsSort()" id="btn-stats-sort" class="btn-secondary">🔢 Sortera: Nummerordning</button>
                         <button type="button" onclick="resetStatsToDefault()" class="btn-ghost">Återställ bas</button>
                     </div>
                 </div>
@@ -917,7 +917,7 @@
                     </div>
                     <pre class="code-box" id="code-package-json">{
   "name": "eurojackpot-generator",
-  "version": "4.5.0",
+  "version": "4.9.0",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.0.0",
@@ -929,7 +929,7 @@
 
                 <div>
                     <div class="flex items-center justify-between" style="margin-bottom:6px;">
-                        <strong style="font-size:12.5px;">2. .github/workflows/build-apk.yml (Node 24 / v5, manuell start)</strong>
+                        <strong style="font-size:12.5px;">2. .github/workflows/build-apk.yml (Med Gradle- &amp; npm-cache för snabbare bygge)</strong>
                         <button type="button" onclick="copyCodeBlock('code-build-yml')" class="btn-ghost">📋 Kopiera</button>
                     </div>
                     <pre class="code-box" id="code-build-yml">name: Build Android APK
@@ -945,16 +945,20 @@ jobs:
       - name: Hämta källkod
         uses: actions/checkout@v5
 
-      - name: Installera Node.js
+      - name: Installera Node.js (med cache)
         uses: actions/setup-node@v5
         with:
           node-version: '24'
+          cache: 'npm'
 
       - name: Installera Java 17
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Aktivera Gradle-cache
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Förbered webbfiler i www-mappen
         run: |
@@ -964,7 +968,7 @@ jobs:
 
       - name: Initiera Capacitor &amp; lägg till Android
         run: |
-          npm install
+          npm ci || npm install
           npx cap init "Eurojackpot" "se.eurojackpot.generator" --web-dir www
           npx cap add android
           npx cap sync android
@@ -972,13 +976,13 @@ jobs:
       - name: Uppdatera versionskod
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "4.5.${{ github.run_number }}"/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "4.9.${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --parallel
 
       - name: Ladda upp färdig APK
         uses: actions/upload-artifact@v5
@@ -1012,7 +1016,7 @@ jobs:
     <div id="toast-banner" class="toast-banner hidden"></div>
 
     <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v4.5</strong> • Optimerad Offline-först Android APK &amp; Webb
+        Eurojackpot Generator <strong style="color:var(--amber);">v4.9</strong> • Optimerad Offline-först Android APK &amp; Webb
     </footer>
 
     <script>
@@ -1056,7 +1060,7 @@ jobs:
             statsUpdatedAt: null,
             statsFetchedAt: 0,
             statsSource: 'Inbyggd historisk bas',
-            statsSortByFreq: false,
+            statsSortByFreq: true,
             freqBounds: { mainMin: 85, mainMax: 114, starMin: 124, starMax: 188 }
         };
 
@@ -1418,21 +1422,6 @@ jobs:
             showToast(added > 0 ? `⭐ Sparade ${added} nya rader!` : 'Alla rader är redan sparade.');
         }
 
-        function markGeneratedRowPlayed(idx) {
-            const row = state.generatedRows[idx];
-            if (!row) return;
-            if (!isRowPlayed(row)) {
-                state.playedRows.unshift({ main: [...row.main], star: [...row.star], playedAt: new Date().toISOString() });
-                persistPlayedRows();
-                renderGeneratedRows();
-                renderSavedRows();
-                renderPlayedRows();
-                showToast('🎟️ Rad loggad under Spelade rader!');
-            } else {
-                showToast('Denna rad är redan loggad som spelad.');
-            }
-        }
-
         function renderSavedRows() {
             const list = document.getElementById('saved-rows-list');
             const badge = document.getElementById('saved-rows-count');
@@ -1603,7 +1592,7 @@ jobs:
 
             const payload = {
                 app: 'EurojackpotGenerator',
-                version: '4.5',
+                version: '4.9',
                 exportedAt: new Date().toISOString(),
                 savedRows: savedToExport,
                 playedRows: playedToExport
@@ -1647,31 +1636,32 @@ jobs:
             const filename = `eurojackpot-rader-${dateStr}.json`;
 
             if (navigator.share) {
-                try {
-                    const file = new File([jsonStr], filename, { type: 'application/json' });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        navigator.share({ title: 'Eurojackpot Backup', files: [file] }).catch(() => {});
-                        return;
-                    }
-                } catch (_) {}
-                navigator.share({ title: 'Eurojackpot Backup', text: jsonStr }).catch(() => {});
+                navigator.share({
+                    title: `Eurojackpot Backup (${dateStr})`,
+                    text: jsonStr
+                }).catch(() => {});
                 return;
             }
 
-            try {
-                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showToast('📁 Backup-fil nedladdad!');
-            } catch (_) {
-                copyExportTextarea();
+            const isAndroidWebView = /Android/i.test(navigator.userAgent) && /wv|Version\/\d/i.test(navigator.userAgent);
+            if (!isAndroidWebView) {
+                try {
+                    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    showToast(`📁 Sparad som ${filename} i Nedladdningar!`);
+                    return;
+                } catch (_) {}
             }
+
+            copyExportTextarea();
+            showToast('📋 Backup-kod kopierad! Klistra in i Anteckningar/Keep.');
         }
 
         function toggleRestoreBox(forceState) {
