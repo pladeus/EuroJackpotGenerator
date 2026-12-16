@@ -1,13 +1,10 @@
 {
   "name": "eurojackpot-generator",
-  "version": "1.9.0",
-  "description": "Eurojackpot Slumpgenerator & Systembyggare",
+  "version": "4.1.0",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^6.1.2"
   }
 }
