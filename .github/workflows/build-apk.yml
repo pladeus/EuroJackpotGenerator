@@ -40,7 +40,7 @@ jobs:
       - name: Uppdatera versionskod & nätverksbehörighet
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "3.4.${{ github.run_number }}"/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "4.1.${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
