@@ -764,12 +764,42 @@
                     <h2 class="card-title" style="margin:0;">⭐ Sparade rader (<span id="saved-rows-count">0</span>)</h2>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="playAllSavedRows()" class="btn-ghost m3-press" style="color:#6ee7b7;">🎟️ Spela alla</button>
+                        <button type="button" onclick="toggleDriveSyncPanel()" class="btn-ghost m3-press" style="color:#7dd3fc;">☁️ Drive CSV</button>
                         <button type="button" onclick="exportBackupJson()" class="btn-ghost m3-press">📤 Backup</button>
                         <button type="button" onclick="toggleRestoreBox()" class="btn-ghost m3-press">📥 Återställ</button>
                         <button type="button" onclick="copyRowsToClipboard(state.savedRows, 'Sparade favoritrader')" class="btn-ghost m3-press">📋 Kopiera</button>
                         <button type="button" onclick="clearAllSavedRows()" id="btn-clear-saved-rows" class="btn-ghost m3-press" style="color:#fda4af;">🗑️ Rensa</button>
                     </div>
                 </div>
+
+                <!-- GOOGLE DRIVE CSV SYNC PANEL -->
+                <div id="drive-sync-panel" style="margin-bottom:12px;padding:11px 12px;background:rgba(14,116,144,0.14);border:1px solid rgba(56,189,248,0.32);border-radius:14px;">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div style="font-size:12px;">
+                            <strong style="color:#7dd3fc;">☁️ Google Drive CSV (eurojackpot.csv):</strong>
+                            <span id="drive-sync-status" style="color:var(--text-secondary);">Redo att synka</span>
+                        </div>
+                        <div class="flex gap-1">
+                            <button type="button" onclick="pullFromDriveCsv(true)" class="btn-ghost" style="padding:4px 9px;font-size:11.5px;">⬇️ Hämta</button>
+                            <button type="button" onclick="pushToDriveCsv(true)" class="btn-ghost" style="padding:4px 9px;font-size:11.5px;">⬆️ Synka nu</button>
+                            <button type="button" onclick="toggleDriveSettings()" class="btn-ghost" style="padding:4px 8px;font-size:11.5px;" title="Inställningar &amp; CSV-förhandsvisning">⚙️</button>
+                        </div>
+                    </div>
+
+                    <div id="drive-settings-box" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(56,189,248,0.22);">
+                        <div style="font-size:11px;color:var(--text-secondary);margin-bottom:4px;">Google Apps Script Web App URL:</div>
+                        <div class="flex gap-2" style="margin-bottom:8px;">
+                            <input type="url" id="drive-webapp-url-input" style="flex:1;background:#020617;border:1px solid var(--border-strong);border-radius:9px;padding:6px 9px;font-size:11.5px;">
+                            <button type="button" onclick="saveDriveUrlSetting()" class="btn-primary" style="padding:6px 12px;font-size:11.5px;">Spara</button>
+                        </div>
+                        <div class="flex items-center justify-between" style="margin-bottom:4px;">
+                            <span style="font-size:11px;color:var(--text-secondary);">Lokal CSV-databas (<code>eurojackpot.csv</code>):</span>
+                            <button type="button" onclick="copyCsvDatabase()" class="btn-ghost" style="padding:3px 8px;font-size:11px;">📋 Kopiera CSV</button>
+                        </div>
+                        <textarea id="local-csv-preview" rows="4" readonly onclick="this.select()" style="width:100%;background:#020617;border:1px solid var(--border-subtle);border-radius:9px;padding:7px;font-family:ui-monospace,monospace;font-size:10.5px;color:#cbd5e1;"></textarea>
+                    </div>
+                </div>
+
                 <div id="export-backup-box" class="hidden" style="margin-bottom:12px;padding:12px;background:rgba(2,6,23,0.85);border:1px solid rgba(16,185,129,0.45);border-radius:14px;">
                     <div class="flex items-center justify-between gap-2" style="margin-bottom:6px;">
                         <span id="export-backup-summary" style="font-size:12px;font-weight:800;color:#6ee7b7;">📤 Din backup-kod</span>
@@ -905,9 +935,9 @@
 
                 <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:14px;padding:12px;margin-bottom:14px;font-size:12.5px;">
                     <strong>Viktigt vid installation på Android:</strong><br>
-                    1. Gör först <strong>📤 Backup</strong> av dina sparade och spelade rader i gamla appen.<br>
+                    1. Dina sparade och spelade rader synkas nu automatiskt till <strong>eurojackpot.csv</strong> på din Google Drive (och du kan även ta en extra <strong>📤 Backup</strong> innan).<br>
                     2. <strong>Avinstallera den gamla Eurojackpot-appen</strong> från telefonen innan du installerar nya <code>app-debug.apk</code> (annars blockerar Android olika debug-signaturer).<br>
-                    3. Öppna nya appen och tryck <strong>📥 Återställ</strong> för att läsa in dina rader igen.
+                    3. Öppna nya appen så läses dina rader in automatiskt från din Google Drive CSV-databas!
                 </div>
 
                 <div style="margin-bottom:12px;">
@@ -917,7 +947,7 @@
                     </div>
                     <pre class="code-box" id="code-package-json">{
   "name": "eurojackpot-generator",
-  "version": "4.9.0",
+  "version": "5.0.0",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.0.0",
@@ -976,7 +1006,7 @@ jobs:
       - name: Uppdatera versionskod
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "4.9.${{ github.run_number }}"/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "5.0.${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
@@ -1016,11 +1046,12 @@ jobs:
     <div id="toast-banner" class="toast-banner hidden"></div>
 
     <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v4.9</strong> • Optimerad Offline-först Android APK &amp; Webb
+        Eurojackpot Generator <strong style="color:var(--amber);">v5.0</strong> • Lokal CSV &amp; Google Drive Sync + Android APK
     </footer>
 
     <script>
         const GITHUB_STATS_RAW_URL = 'https://raw.githubusercontent.com/kentash1/EuroJackpotGenerator/main/stats.json';
+        const DEFAULT_DRIVE_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxc-MHoOBe7D3fqpO_OZ_jEp5mbyEYXb_me5Av6UtseUZOr1NOJHx_h87CJdCXWfWvr/exec';
 
         const DEFAULT_MAIN_FREQ = {
             1: 95, 2: 92, 3: 101, 4: 94, 5: 90, 6: 104, 7: 107, 8: 98, 9: 103, 10: 99,
@@ -1038,7 +1069,9 @@ jobs:
         const STORAGE_KEYS = {
             STATS: 'ej_stats_cache_v3',
             SAVED_ROWS: 'ej_saved_rows_v1',
-            PLAYED_ROWS: 'ej_played_rows_v1'
+            PLAYED_ROWS: 'ej_played_rows_v1',
+            CSV_DB: 'ej_csv_db_v1',
+            DRIVE_URL: 'ej_drive_webapp_url_v1'
         };
         const STATS_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
         const state = {
@@ -1051,6 +1084,8 @@ jobs:
             generatedRows: [],
             savedRows: [],
             playedRows: [],
+            driveUrl: DEFAULT_DRIVE_WEBAPP_URL,
+            driveSyncTimer: null,
             sysMain: new Set(),
             sysStar: new Set(),
             sysMaxRows: 0,
@@ -1110,15 +1145,189 @@ jobs:
             return state.playedRows.some(r => rowSignature(r) === sig);
         }
 
-        function persistSavedRows() {
-            try { localStorage.setItem(STORAGE_KEYS.SAVED_ROWS, JSON.stringify(state.savedRows)); } catch (_) {}
+        function buildCsvRowsArray() {
+            const rows = [];
+            for (const r of state.savedRows) {
+                rows.push({
+                    typ: 'SPARAD',
+                    datum: r.savedAt || new Date().toISOString(),
+                    n1: r.main[0], n2: r.main[1], n3: r.main[2], n4: r.main[3], n5: r.main[4],
+                    s1: r.star[0], s2: r.star[1]
+                });
+            }
+            for (const r of state.playedRows) {
+                rows.push({
+                    typ: 'SPELAD',
+                    datum: r.playedAt || new Date().toISOString(),
+                    n1: r.main[0], n2: r.main[1], n3: r.main[2], n4: r.main[3], n5: r.main[4],
+                    s1: r.star[0], s2: r.star[1]
+                });
+            }
+            return rows;
         }
 
-        function persistPlayedRows() {
+        function buildCsvString() {
+            const lines = ['typ;datum;n1;n2;n3;n4;n5;s1;s2'];
+            for (const r of buildCsvRowsArray()) {
+                lines.push([r.typ, r.datum, r.n1, r.n2, r.n3, r.n4, r.n5, r.s1, r.s2].join(';'));
+            }
+            return lines.join('\n');
+        }
+
+        function updateLocalCsvDatabase(triggerDrivePush = true) {
+            const csvText = buildCsvString();
+            try { localStorage.setItem(STORAGE_KEYS.CSV_DB, csvText); } catch (_) {}
+            const previewEl = document.getElementById('local-csv-preview');
+            if (previewEl) previewEl.value = csvText;
+
+            if (triggerDrivePush && state.driveUrl) {
+                clearTimeout(state.driveSyncTimer);
+                setDriveStatus('⏳ Väntar på synk till Drive...');
+                state.driveSyncTimer = setTimeout(() => {
+                    pushToDriveCsv(false);
+                }, 1400);
+            }
+        }
+
+        function setDriveStatus(text) {
+            const el = document.getElementById('drive-sync-status');
+            if (el) el.textContent = text;
+        }
+
+        function toggleDriveSyncPanel() {
+            const panel = document.getElementById('drive-sync-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function toggleDriveSettings() {
+            const box = document.getElementById('drive-settings-box');
+            if (box) {
+                box.classList.toggle('hidden');
+                const previewEl = document.getElementById('local-csv-preview');
+                if (previewEl) previewEl.value = buildCsvString();
+            }
+        }
+
+        function saveDriveUrlSetting() {
+            const input = document.getElementById('drive-webapp-url-input');
+            if (!input) return;
+            const val = input.value.trim();
+            state.driveUrl = val;
+            try { localStorage.setItem(STORAGE_KEYS.DRIVE_URL, val); } catch (_) {}
+            showToast(val ? '☁️ Drive-länk sparad!' : 'Drive-synk pausad (tom URL).');
+            if (val) pullFromDriveCsv(true);
+        }
+
+        function copyCsvDatabase() {
+            copyTextFallback(buildCsvString(), '📋 eurojackpot.csv kopierad till urklipp!');
+        }
+
+        async function pushToDriveCsv(manual = false) {
+            if (!state.driveUrl) {
+                if (manual) showToast('Ingen Google Drive-URL angiven.');
+                return;
+            }
+            const isSandbox = location.protocol === 'about:' || location.protocol === 'blob:';
+            if (!manual && isSandbox) {
+                setDriveStatus('Lokal CSV sparad (förhandsvisning)');
+                return;
+            }
+            setDriveStatus('🔄 Synkar eurojackpot.csv till Drive...');
+            try {
+                const payload = JSON.stringify({ rows: buildCsvRowsArray() });
+                const res = await fetch(state.driveUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: payload
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+                setDriveStatus(`✅ Synkad till Drive kl ${nowStr}`);
+                if (manual) showToast('✅ eurojackpot.csv sparad på din Google Drive!');
+            } catch (_) {
+                setDriveStatus('⚠️ Offline – sparad i lokal CSV');
+                if (manual) showToast('⚠️ Kunde inte nå Drive just nu – sparat lokalt.');
+            }
+        }
+
+        async function pullFromDriveCsv(manual = false) {
+            if (!state.driveUrl) return;
+            const isSandbox = location.protocol === 'about:' || location.protocol === 'blob:';
+            if (!manual && isSandbox) {
+                setDriveStatus('Lokal CSV redo');
+                return;
+            }
+            setDriveStatus('🔄 Hämtar från Google Drive...');
+            try {
+                const res = await fetch(`${state.driveUrl}?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.rows)) {
+                    let addedSaved = 0;
+                    let addedPlayed = 0;
+                    for (let i = 1; i < data.rows.length; i++) {
+                        const r = data.rows[i];
+                        if (!Array.isArray(r) || r.length < 9) continue;
+                        const typ = String(r[0] || '').toUpperCase().trim();
+                        const datum = r[1] ? new Date(r[1]).toISOString() : new Date().toISOString();
+                        const main = [Number(r[2]), Number(r[3]), Number(r[4]), Number(r[5]), Number(r[6])].sort((a, b) => a - b);
+                        const star = [Number(r[7]), Number(r[8])].sort((a, b) => a - b);
+                        if (main.some(isNaN) || star.some(isNaN)) continue;
+
+                        if (typ === 'SPARAD') {
+                            const obj = { main, star, savedAt: datum };
+                            if (!isRowSaved(obj)) {
+                                state.savedRows.push(obj);
+                                addedSaved++;
+                            }
+                        } else if (typ === 'SPELAD') {
+                            const obj = { main, star, playedAt: datum };
+                            if (!isRowPlayed(obj)) {
+                                state.playedRows.push(obj);
+                                addedPlayed++;
+                            }
+                        }
+                    }
+                    if (addedSaved > 0 || addedPlayed > 0) {
+                        persistSavedRows(false);
+                        persistPlayedRows(false);
+                        updateLocalCsvDatabase(false);
+                        renderGeneratedRows();
+                        renderSavedRows();
+                        renderPlayedRows();
+                    }
+                    const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+                    setDriveStatus(`✅ Synkad med Drive kl ${nowStr}`);
+                    if (manual) {
+                        showToast(addedSaved + addedPlayed > 0
+                            ? `✅ Hämtade ${addedSaved} sparade & ${addedPlayed} spelade från Drive!`
+                            : '✅ Redan i synk med Google Drive!');
+                    }
+                }
+            } catch (_) {
+                setDriveStatus('⚠️ Offline – använder lokal CSV');
+                if (manual) showToast('⚠️ Kunde inte hämta från Drive just nu.');
+            }
+        }
+
+        function persistSavedRows(syncDrive = true) {
+            try { localStorage.setItem(STORAGE_KEYS.SAVED_ROWS, JSON.stringify(state.savedRows)); } catch (_) {}
+            updateLocalCsvDatabase(syncDrive);
+        }
+
+        function persistPlayedRows(syncDrive = true) {
             try { localStorage.setItem(STORAGE_KEYS.PLAYED_ROWS, JSON.stringify(state.playedRows)); } catch (_) {}
+            updateLocalCsvDatabase(syncDrive);
         }
 
         function loadLocalCache() {
+            try {
+                const savedUrl = localStorage.getItem(STORAGE_KEYS.DRIVE_URL);
+                if (savedUrl !== null && savedUrl.trim() !== '') {
+                    state.driveUrl = savedUrl.trim();
+                }
+            } catch (_) {}
+
             try {
                 const rawStats = localStorage.getItem(STORAGE_KEYS.STATS);
                 if (rawStats) {
@@ -1592,7 +1801,7 @@ jobs:
 
             const payload = {
                 app: 'EurojackpotGenerator',
-                version: '4.9',
+                version: '5.0',
                 exportedAt: new Date().toISOString(),
                 savedRows: savedToExport,
                 playedRows: playedToExport
@@ -2085,7 +2294,14 @@ jobs:
             renderSavedRows();
             renderPlayedRows();
 
-            setTimeout(() => syncLiveStats(false), 700);
+            const urlInput = document.getElementById('drive-webapp-url-input');
+            if (urlInput) urlInput.value = state.driveUrl;
+            updateLocalCsvDatabase(false);
+
+            setTimeout(() => {
+                syncLiveStats(false);
+                pullFromDriveCsv(false);
+            }, 700);
         }
 
         if (document.readyState === 'loading') {
