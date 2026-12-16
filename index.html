@@ -761,13 +761,23 @@
                         <p class="card-desc" style="margin:2px 0 0;">Tryck på <strong>⭐ Spara</strong> på valfri rad. Spara även en backup-fil innan du byter APK.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="exportBackupJson()" class="btn-ghost m3-press" title="Spara backup på alla sparade & spelade rader">📤 Backup</button>
-                        <button type="button" onclick="triggerImportBackup()" class="btn-ghost m3-press" title="Läs in sparade & spelade rader från backup">📥 Återställ</button>
+                        <button type="button" onclick="exportBackupJson()" class="btn-ghost m3-press" title="Spara/dela backup på alla sparade & spelade rader">📤 Backup</button>
+                        <button type="button" onclick="toggleRestoreBox()" class="btn-ghost m3-press" title="Läs in sparade & spelade rader från backup">📥 Återställ</button>
                         <button type="button" onclick="copyRowsToClipboard(state.savedRows, 'Sparade favoritrader')" class="btn-ghost m3-press">📋 Kopiera</button>
                         <button type="button" onclick="clearAllSavedRows()" id="btn-clear-saved-rows" class="btn-ghost m3-press" style="color:#fda4af;">🗑️ Rensa</button>
                     </div>
                 </div>
-                <input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" onchange="handleImportBackupFile(event)">
+                <div id="restore-backup-box" class="hidden" style="margin-bottom:12px;padding:12px;background:rgba(2,6,23,0.75);border:1px solid var(--border-strong);border-radius:14px;">
+                    <div style="font-size:12px;font-weight:800;color:var(--amber-light);margin-bottom:6px;">📥 Återställ sparade &amp; spelade rader</div>
+                    <p style="margin:0 0 8px;font-size:12px;color:var(--text-muted);">Välj en sparad <code>.json</code>-fil eller klistra in backup-koden nedan:</p>
+                    <div class="flex flex-wrap gap-2" style="margin-bottom:8px;">
+                        <button type="button" onclick="triggerImportBackup()" class="btn-secondary m3-press">📁 Välj .json-fil</button>
+                        <button type="button" onclick="toggleRestoreBox()" class="btn-ghost">Stäng</button>
+                    </div>
+                    <textarea id="restore-json-textarea" rows="3" placeholder='Klistra in backup-JSON här (t.ex. {"app":"EurojackpotGenerator"...})' style="width:100%;background:#020617;border:1px solid var(--border-strong);border-radius:10px;padding:8px;font-size:11.5px;margin-bottom:8px;"></textarea>
+                    <button type="button" onclick="importBackupFromText()" class="btn-primary" style="padding:8px 14px;font-size:12.5px;">✅ Återställ från text</button>
+                </div>
+                <input type="file" id="backup-file-input" accept=".json,application/json,text/plain" class="hidden" onchange="handleImportBackupFile(event)">
                 <div id="saved-rows-container" class="flex flex-col gap-2"></div>
             </div>
 
@@ -954,7 +964,7 @@
     <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
     <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v4.1</strong> • Optimerad Offline-först Android APK &amp; Webb
+        Eurojackpot Generator <strong style="color:var(--amber);">v4.2</strong> • Optimerad Offline-först Android APK &amp; Webb
     </footer>
 
     <script>
@@ -1111,13 +1121,120 @@
         function exportBackupJson() {
             const payload = {
                 app: 'EurojackpotGenerator',
-                version: '4.1',
+                version: '4.2',
                 exportedAt: new Date().toISOString(),
                 savedRows: state.savedRows,
                 playedRows: state.playedRows
             };
+            const jsonStr = JSON.stringify(payload, null, 2);
             const dateStr = new Date().toISOString().slice(0, 10);
-            downloadFile(`eurojackpot-rader-${dateStr}.json`, JSON.stringify(payload, null, 2), 'application/json');
+            const filename = `eurojackpot-rader-${dateStr}.json`;
+
+            // 1. Försök med Android/mobilens inbyggda Dela/Spara-meny (fungerar perfekt i APK WebView!)
+            try {
+                const file = new File([jsonStr], filename, { type: 'application/json' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    navigator.share({
+                        title: 'Eurojackpot Backup',
+                        text: 'Backup av sparade och spelade rader',
+                        files: [file]
+                    }).then(() => {
+                        showToast('✅ Backup delad / sparad!');
+                    }).catch(() => {});
+                    copyTextFallback(jsonStr, '📤 Välj Spara i Filer/Drive (kopierad till urklipp)');
+                    return;
+                }
+            } catch (_) {}
+
+            // 2. Fallback: kopiera till urklipp + trigga vanlig filnedladdning i webbläsare
+            copyTextFallback(jsonStr, '📋 Backup-kod kopierad till urklipp!');
+            try {
+                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (_) {}
+        }
+
+        function toggleRestoreBox() {
+            const box = document.getElementById('restore-backup-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function applyBackupJsonString(rawStr) {
+            const data = JSON.parse(String(rawStr || '{}'));
+            let addedSaved = 0;
+            let addedPlayed = 0;
+
+            if (Array.isArray(data.savedRows)) {
+                const existingSigs = new Set(state.savedRows.map(r => r.sig));
+                for (const r of data.savedRows) {
+                    if (r && Array.isArray(r.main) && Array.isArray(r.stars)) {
+                        const sig = r.sig || getRowSignature(r);
+                        if (!existingSigs.has(sig)) {
+                            existingSigs.add(sig);
+                            state.savedRows.push({
+                                id: r.id || `fav_imp_${Date.now()}_${addedSaved}`,
+                                sig,
+                                main: [...r.main].map(Number).sort((a, b) => a - b),
+                                stars: [...r.stars].map(Number).sort((a, b) => a - b),
+                                origin: r.origin || 'Importerad',
+                                savedAt: r.savedAt || ''
+                            });
+                            addedSaved++;
+                        }
+                    }
+                }
+            }
+
+            if (Array.isArray(data.playedRows)) {
+                const existingIds = new Set(state.playedRows.map(r => r.id));
+                for (const r of data.playedRows) {
+                    if (r && Array.isArray(r.main) && Array.isArray(r.stars)) {
+                        const id = r.id || `play_imp_${Date.now()}_${addedPlayed}`;
+                        if (!existingIds.has(id)) {
+                            existingIds.add(id);
+                            state.playedRows.push({
+                                id,
+                                sig: r.sig || getRowSignature(r),
+                                main: [...r.main].map(Number).sort((a, b) => a - b),
+                                stars: [...r.stars].map(Number).sort((a, b) => a - b),
+                                origin: r.origin || 'Importerad',
+                                playedAt: r.playedAt || ''
+                            });
+                            addedPlayed++;
+                        }
+                    }
+                }
+            }
+
+            persistSavedFavoriteRows();
+            persistPlayedRows();
+            renderSavedRows();
+            renderPlayedRows();
+            syncSaveButtonsState();
+            syncPlayButtonsState();
+            const box = document.getElementById('restore-backup-box');
+            if (box) box.classList.add('hidden');
+            showToast(`✅ Läste in ${addedSaved} sparade och ${addedPlayed} spelade rader!`);
+        }
+
+        function importBackupFromText() {
+            const raw = document.getElementById('restore-json-textarea')?.value || '';
+            if (!raw.trim()) {
+                showToast('Klistra in backup-texten först.');
+                return;
+            }
+            try {
+                applyBackupJsonString(raw);
+            } catch (_) {
+                showToast('Ogiltig backup-text (kunde inte läsa JSON).');
+            }
         }
 
         function triggerImportBackup() {
@@ -1135,59 +1252,7 @@
             const reader = new FileReader();
             reader.onload = () => {
                 try {
-                    const data = JSON.parse(String(reader.result || '{}'));
-                    let addedSaved = 0;
-                    let addedPlayed = 0;
-
-                    if (Array.isArray(data.savedRows)) {
-                        const existingSigs = new Set(state.savedRows.map(r => r.sig));
-                        for (const r of data.savedRows) {
-                            if (r && Array.isArray(r.main) && Array.isArray(r.stars)) {
-                                const sig = r.sig || getRowSignature(r);
-                                if (!existingSigs.has(sig)) {
-                                    existingSigs.add(sig);
-                                    state.savedRows.push({
-                                        id: r.id || `fav_imp_${Date.now()}_${addedSaved}`,
-                                        sig,
-                                        main: [...r.main].map(Number).sort((a, b) => a - b),
-                                        stars: [...r.stars].map(Number).sort((a, b) => a - b),
-                                        origin: r.origin || 'Importerad',
-                                        savedAt: r.savedAt || ''
-                                    });
-                                    addedSaved++;
-                                }
-                            }
-                        }
-                    }
-
-                    if (Array.isArray(data.playedRows)) {
-                        const existingIds = new Set(state.playedRows.map(r => r.id));
-                        for (const r of data.playedRows) {
-                            if (r && Array.isArray(r.main) && Array.isArray(r.stars)) {
-                                const id = r.id || `play_imp_${Date.now()}_${addedPlayed}`;
-                                if (!existingIds.has(id)) {
-                                    existingIds.add(id);
-                                    state.playedRows.push({
-                                        id,
-                                        sig: r.sig || getRowSignature(r),
-                                        main: [...r.main].map(Number).sort((a, b) => a - b),
-                                        stars: [...r.stars].map(Number).sort((a, b) => a - b),
-                                        origin: r.origin || 'Importerad',
-                                        playedAt: r.playedAt || ''
-                                    });
-                                    addedPlayed++;
-                                }
-                            }
-                        }
-                    }
-
-                    persistSavedFavoriteRows();
-                    persistPlayedRows();
-                    renderSavedRows();
-                    renderPlayedRows();
-                    syncSaveButtonsState();
-                    syncPlayButtonsState();
-                    showToast(`✅ Läste in ${addedSaved} sparade och ${addedPlayed} spelade rader!`);
+                    applyBackupJsonString(reader.result);
                 } catch (_) {
                     showToast('Ogiltig backup-fil (kunde inte läsa JSON).');
                 }
@@ -2246,7 +2311,7 @@
         function getPackageJsonContent() {
             return JSON.stringify({
                 name: 'eurojackpot-generator',
-                version: '4.1.0',
+                version: '4.2.0',
                 private: true,
                 dependencies: {
                     '@capacitor/android': '^6.1.2',
@@ -2299,7 +2364,7 @@ jobs:
       - name: Uppdatera versionskod & nätverksbehörighet
         run: |
           sed -i "s/versionCode 1/versionCode \${{ github.run_number }}/g" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "4.1.\${{ github.run_number }}"/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "4.2.\${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
