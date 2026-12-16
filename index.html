@@ -1,30 +1,26 @@
 <!DOCTYPE html>
-<html lang="sv" class="dark">
+<html lang="sv">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <meta name="theme-color" content="#020617">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Eurojackpot – Statistisk Slumpgenerator</title>
+    <meta name="theme-color" content="#090d16">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Eurojackpot Slumpgenerator &amp; Statistik</title>
     <style>
-        /* =========================================================
-           100% SJÄLVBÄRANDE DESIGN & LAYOUT (NOLL EXTERNA BEROENDEN)
-           Laddar på < 15 ms i både webbläsare och Android WebView APK
-           ========================================================= */
         :root {
-            --bg-main: #020617;
-            --bg-card: #0f172a;
-            --bg-card-soft: rgba(15, 23, 42, 0.85);
-            --bg-elevated: #1e293b;
+            --bg-main: #090d16;
+            --bg-card: rgba(15, 23, 42, 0.94);
+            --bg-elevated: rgba(30, 41, 59, 0.72);
             --border-subtle: rgba(148, 163, 184, 0.16);
-            --border-strong: rgba(148, 163, 184, 0.28);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --text-dim: #64748b;
+            --border-strong: rgba(148, 163, 184, 0.32);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
             --amber: #f59e0b;
-            --amber-dark: #d97706;
             --amber-light: #fcd34d;
+            --amber-glow: rgba(245, 158, 11, 0.22);
+            --indigo: #6366f1;
             --emerald: #10b981;
             --rose: #f43f5e;
             --sky: #38bdf8;
@@ -39,67 +35,65 @@
             margin: 0;
             padding: 0;
             background-color: var(--bg-main);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             font-size: 15px;
             line-height: 1.45;
+            min-height: 100dvh;
             overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            background-image: radial-gradient(circle at 50% -10%, rgba(245, 158, 11, 0.12), transparent 55%);
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.12), transparent 36%),
+                radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.10), transparent 38%);
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         }
 
-        button, input, textarea {
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
             font-family: inherit;
-            color: inherit;
+            color: var(--text-primary);
         }
 
         button {
+            font-family: inherit;
             cursor: pointer;
             touch-action: manipulation;
         }
 
-        /* Hjälpklasser */
         .hidden { display: none !important; }
         .flex { display: flex; }
-        .flex-col { flex-direction: column; }
         .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1 1 0%; }
         .items-center { align-items: center; }
         .justify-between { justify-content: space-between; }
-        .flex-1 { flex: 1 1 0%; }
-        .gap-1-5 { gap: 6px; }
+        .gap-1 { gap: 4px; }
         .gap-2 { gap: 8px; }
-        .gap-3 { gap: 12px; }
-        .gap-4 { gap: 16px; }
-        .w-full { width: 100%; }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-        /* Toppbar & Navigation */
         .app-header {
             position: sticky;
             top: 0;
             z-index: 40;
-            background: rgba(2, 6, 23, 0.92);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(9, 13, 22, 0.94);
             border-bottom: 1px solid var(--border-subtle);
-            padding-top: env(safe-area-inset-top);
+            backdrop-filter: blur(10px);
         }
 
         .header-inner {
-            max-width: 1040px;
+            max-width: 960px;
             margin: 0 auto;
             padding: 12px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
         }
 
         .brand-wrap {
@@ -109,34 +103,33 @@
             min-width: 0;
         }
 
-        .brand-logo {
+        .brand-badge {
             width: 38px;
             height: 38px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #fbbf24, #d97706);
-            color: #020617;
+            background: linear-gradient(135deg, #fcd34d, #d97706);
+            color: #090d16;
             font-weight: 900;
             font-size: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+            box-shadow: 0 4px 14px var(--amber-glow);
         }
 
         .brand-title {
             margin: 0;
-            font-size: 16px;
+            font-size: 17px;
             font-weight: 800;
             letter-spacing: -0.02em;
-            line-height: 1.2;
             white-space: nowrap;
         }
 
         .brand-sub {
-            margin: 2px 0 0;
+            margin: 1px 0 0;
             font-size: 11px;
-            color: var(--text-muted);
+            color: var(--text-secondary);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -146,174 +139,150 @@
             display: none;
             align-items: center;
             gap: 6px;
-            background: var(--bg-card);
-            padding: 5px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 4px;
             border-radius: 14px;
             border: 1px solid var(--border-subtle);
         }
 
-        .top-tab-btn {
+        @media (min-width: 720px) {
+            body { padding-bottom: 32px; }
+            .desktop-nav { display: flex; }
+            .bottom-nav { display: none !important; }
+        }
+
+        .nav-tab-btn {
             border: none;
             background: transparent;
-            color: var(--text-muted);
+            color: var(--text-secondary);
             font-size: 13px;
-            font-weight: 700;
-            padding: 8px 14px;
+            font-weight: 600;
+            padding: 8px 13px;
             border-radius: 10px;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            transition: background 0.15s, color 0.15s;
         }
 
-        .top-tab-btn:hover {
-            color: var(--text-main);
-            background: rgba(255, 255, 255, 0.05);
+        .nav-tab-btn.is-active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #090d16;
+            font-weight: 800;
         }
 
-        .top-tab-btn.is-active {
-            background: var(--amber);
-            color: #020617;
-            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
-        }
-
-        .share-btn {
-            border: 1px solid var(--border-strong);
-            background: var(--bg-elevated);
-            color: var(--text-main);
-            font-size: 12px;
-            font-weight: 700;
-            padding: 8px 12px;
-            border-radius: 11px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-
-        /* Mobil bottenmeny */
-        .mobile-bottom-nav {
+        .bottom-nav {
             position: fixed;
-            bottom: 0;
             left: 0;
             right: 0;
-            z-index: 50;
-            background: rgba(2, 6, 23, 0.96);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            bottom: 0;
+            z-index: 45;
+            background: rgba(9, 13, 22, 0.97);
             border-top: 1px solid var(--border-subtle);
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
             gap: 4px;
         }
 
         .bottom-nav-btn {
             border: none;
             background: transparent;
-            color: var(--text-muted);
+            color: var(--text-secondary);
+            border-radius: 12px;
+            padding: 6px 4px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 3px;
-            padding: 6px 2px;
-            border-radius: 12px;
+            gap: 2px;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
         }
 
         .bottom-nav-btn .nav-icon {
             font-size: 18px;
-            line-height: 1;
-            padding: 3px 12px;
-            border-radius: 999px;
-            transition: background-color 0.15s ease;
+            line-height: 1.1;
         }
 
         .bottom-nav-btn.is-active {
+            background: rgba(245, 158, 11, 0.16);
             color: var(--amber-light);
+            font-weight: 800;
         }
 
-        .bottom-nav-btn.is-active .nav-icon {
-            background: rgba(245, 158, 11, 0.18);
-        }
-
-        @media (min-width: 768px) {
-            .desktop-nav { display: flex; }
-            .mobile-bottom-nav { display: none; }
-        }
-
-        /* Huvudinnehåll & Kort */
-        .app-main {
-            flex: 1;
-            width: 100%;
-            max-width: 1040px;
+        .main-container {
+            max-width: 960px;
             margin: 0 auto;
-            padding: 16px 14px 96px;
-        }
-
-        @media (min-width: 768px) {
-            .app-main { padding: 24px 20px 44px; }
+            padding: 14px 14px 20px;
         }
 
         .card {
-            background: var(--bg-card-soft);
+            background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 20px;
             padding: 16px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-            margin-bottom: 16px;
-        }
-
-        @media (min-width: 640px) {
-            .card { padding: 20px; }
+            margin-bottom: 14px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
         }
 
         .card-title {
-            margin: 0 0 6px;
-            font-size: 17px;
+            margin: 0 0 4px;
+            font-size: 16px;
             font-weight: 800;
-            letter-spacing: -0.01em;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
         .card-desc {
-            margin: 0 0 14px;
-            font-size: 13px;
-            color: var(--text-muted);
+            margin: 0 0 12px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
         }
 
-        /* Knappar & Reglage */
-        .m3-press {
-            transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease;
+        .status-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 12px;
         }
-        .m3-press:active {
-            transform: scale(0.97);
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--emerald);
+            display: inline-block;
+            flex-shrink: 0;
         }
 
         .btn-primary {
             border: none;
+            border-radius: 14px;
             background: linear-gradient(135deg, #fbbf24, #d97706);
-            color: #020617;
-            font-weight: 900;
-            font-size: 15px;
-            padding: 14px 20px;
-            border-radius: 16px;
+            color: #090d16;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 12px 18px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.3);
+            box-shadow: 0 6px 18px var(--amber-glow);
         }
 
         .btn-secondary {
             border: 1px solid var(--border-strong);
-            background: var(--bg-elevated);
-            color: var(--text-main);
-            font-weight: 700;
-            font-size: 13px;
-            padding: 10px 14px;
             border-radius: 12px;
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 12.5px;
+            padding: 9px 13px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -322,186 +291,120 @@
 
         .btn-ghost {
             border: 1px solid var(--border-subtle);
-            background: rgba(15, 23, 42, 0.7);
-            color: var(--text-muted);
-            font-weight: 700;
-            font-size: 12px;
-            padding: 7px 11px;
             border-radius: 10px;
+            background: rgba(30, 41, 59, 0.45);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            padding: 6px 10px;
         }
 
-        .pill-btn {
+        .m3-press:active { transform: scale(0.97); }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .mode-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+
+        .mode-btn {
             border: 1px solid var(--border-subtle);
-            background: rgba(30, 41, 59, 0.7);
-            color: var(--text-muted);
-            font-weight: 700;
-            font-size: 13px;
-            padding: 10px 12px;
-            border-radius: 13px;
-            text-align: center;
+            background: rgba(30, 41, 59, 0.45);
+            color: var(--text-secondary);
+            border-radius: 14px;
+            padding: 10px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
-        .pill-btn.is-active {
-            background: rgba(245, 158, 11, 0.18);
+        .mode-btn .mode-head {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .mode-btn .mode-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .mode-btn.is-active {
             border-color: var(--amber);
+            background: rgba(245, 158, 11, 0.14);
+        }
+
+        .mode-btn.is-active .mode-head {
             color: var(--amber-light);
         }
 
-        .count-btn {
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip-btn {
             border: 1px solid var(--border-subtle);
-            background: rgba(30, 41, 59, 0.7);
-            color: var(--text-muted);
-            font-weight: 800;
-            font-size: 13px;
-            padding: 9px 0;
-            border-radius: 12px;
-            text-align: center;
+            background: rgba(30, 41, 59, 0.5);
+            color: var(--text-secondary);
+            border-radius: 10px;
+            padding: 6px 11px;
+            font-size: 12.5px;
+            font-weight: 700;
         }
 
-        .count-btn.is-active {
-            background: var(--amber);
+        .chip-btn.is-active {
             border-color: var(--amber);
-            color: #020617;
+            background: var(--amber);
+            color: #090d16;
+            font-weight: 800;
         }
 
-        /* Bollar & Rutnät */
-        .ball-main {
-            background: radial-gradient(circle at 32% 28%, #ffffff 0%, #e2e8f0 68%, #94a3b8 100%);
-            color: #0f172a;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 1px #ffffff;
-        }
-
-        .ball-star {
-            background: radial-gradient(circle at 32% 28%, #fef08a 0%, #f59e0b 68%, #b45309 100%);
-            color: #0f172a;
-            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.4), inset 0 1px 1px #fef9c3;
-        }
-
-        .ball-circle {
-            position: relative;
-            width: clamp(28px, 8.2vw, 35px);
-            height: clamp(28px, 8.2vw, 35px);
-            border-radius: 999px;
+        .toggle-pill {
+            border: 1px solid var(--border-subtle);
+            background: rgba(30, 41, 59, 0.45);
+            color: var(--text-secondary);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-size: clamp(11px, 3.2vw, 13px);
-            flex-shrink: 0;
-            user-select: none;
-        }
-
-        .freq-badge {
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background: #020617;
-            color: #cbd5e1;
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            border-radius: 999px;
-            font-size: 9px;
-            font-weight: 800;
-            padding: 1px 4px;
-            line-height: 1.1;
-        }
-
-        /* Färgkodning för dragningsfrekvens (Het -> Kall) */
-        .freq-hot { color: #fb923c !important; border-color: rgba(249, 115, 22, 0.55) !important; }
-        .freq-warm { color: #fcd34d !important; border-color: rgba(245, 158, 11, 0.45) !important; }
-        .freq-normal { color: #cbd5e1 !important; border-color: rgba(148, 163, 184, 0.35) !important; }
-        .freq-cold { color: #38bdf8 !important; border-color: rgba(56, 189, 248, 0.5) !important; }
-
-        .number-grid-50 {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
             gap: 6px;
         }
 
-        @media (min-width: 520px) {
-            .number-grid-50 { grid-template-columns: repeat(10, 1fr); }
-        }
-
-        .number-grid-12 {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 6px;
-        }
-
-        @media (min-width: 520px) {
-            .number-grid-12 { grid-template-columns: repeat(12, 1fr); }
-        }
-
-        .grid-num-btn {
-            border: 1px solid var(--border-subtle);
-            background: rgba(30, 41, 59, 0.65);
-            color: var(--text-main);
-            border-radius: 11px;
-            padding: 8px 2px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 13px;
-            line-height: 1.15;
-        }
-
-        .grid-num-btn small {
-            font-size: 9px;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .grid-num-btn.is-locked-main {
-            background: rgba(16, 185, 129, 0.2);
-            border-color: var(--emerald);
+        .toggle-pill.is-active {
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.15);
             color: #6ee7b7;
         }
 
-        .grid-num-btn.is-locked-star {
-            background: rgba(245, 158, 11, 0.22);
-            border-color: var(--amber);
-            color: var(--amber-light);
-        }
-
-        .grid-num-btn.is-sys-pool-main {
-            background: rgba(56, 189, 248, 0.18);
-            border-color: var(--sky);
-            color: #bae6fd;
-        }
-
-        .grid-num-btn.is-sys-bank-main {
-            background: rgba(16, 185, 129, 0.24);
-            border-color: var(--emerald);
-            color: #6ee7b7;
-        }
-
-        .grid-num-btn.is-sys-pool-star {
-            background: rgba(245, 158, 11, 0.22);
-            border-color: var(--amber);
-            color: var(--amber-light);
-        }
-
-        /* Resultatrader */
-        .result-row-card {
-            background: rgba(2, 6, 23, 0.72);
+        .row-card {
+            background: rgba(15, 23, 42, 0.85);
             border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            padding: 10px 12px;
+            border-radius: 16px;
+            padding: 11px 12px;
+            margin-bottom: 10px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
         }
 
-        .row-card-meta {
+        .row-card-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
         }
 
-        .row-balls-strip {
+        .row-card-balls {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -509,1820 +412,527 @@
             width: 100%;
         }
 
-        .row-balls-group {
+        .balls-group {
             display: flex;
             align-items: center;
             gap: 5px;
+            flex-wrap: nowrap;
         }
 
-        .row-stars-group {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            padding-left: 8px;
-            border-left: 1px solid var(--border-subtle);
-        }
-
-        .row-action-btn {
-            padding: 5px 10px;
-            font-size: 11px;
-            border-radius: 9px;
-            flex-shrink: 0;
-        }
-
-        @media (min-width: 520px) {
-            .result-row-card {
+        @media (min-width: 560px) {
+            .row-card {
                 flex-direction: row;
                 align-items: center;
                 justify-content: space-between;
+            }
+            .row-card-top {
+                order: 2;
+                flex-shrink: 0;
+            }
+            .row-card-balls {
+                order: 1;
+                width: auto;
+                justify-content: flex-start;
                 gap: 10px;
             }
-            .row-card-meta {
-                display: contents;
-            }
-            .row-index-badge {
-                order: 1;
-            }
-            .row-balls-strip {
-                order: 2;
-                width: auto;
-                flex: 1;
-                justify-content: center;
-                gap: 12px;
-            }
-            .row-action-btn {
-                order: 3;
-            }
         }
 
-        /* Statistik & Staplar */
-        .stat-bar-bg {
-            height: 7px;
-            border-radius: 999px;
-            background: rgba(30, 41, 59, 0.9);
-            overflow: hidden;
-            margin-top: 5px;
-        }
-
-        .stat-bar-fill-main {
-            height: 100%;
-            background: linear-gradient(90deg, #38bdf8, #818cf8);
-            border-radius: 999px;
-        }
-
-        .stat-bar-fill-star {
-            height: 100%;
-            background: linear-gradient(90deg, #f59e0b, #fbbf24);
-            border-radius: 999px;
-        }
-
-        .stat-input {
-            width: 64px;
-            background: #020617;
-            border: 1px solid var(--border-strong);
+        .row-index-badge {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
-            padding: 5px 6px;
-            text-align: center;
+            padding: 3px 8px;
+            white-space: nowrap;
+        }
+
+        .ball-main {
+            width: clamp(32px, 8.8vw, 38px);
+            height: clamp(32px, 8.8vw, 38px);
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 28%, #ffffff, #cbd5e1);
+            color: #090d16;
+            font-weight: 900;
+            font-size: 13.5px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            flex-shrink: 0;
+        }
+
+        .ball-star {
+            width: clamp(32px, 8.8vw, 38px);
+            height: clamp(32px, 8.8vw, 38px);
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 28%, #fde68a, #d97706);
+            color: #090d16;
+            font-weight: 900;
+            font-size: 13.5px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.32);
+            flex-shrink: 0;
+        }
+
+        .ball-freq {
+            font-size: 8.5px;
+            font-weight: 800;
+            margin-top: 1px;
+            padding: 0 3px;
+            border-radius: 4px;
+            background: rgba(9, 13, 22, 0.82);
+        }
+
+        /* Färgkodning av dragningsfrekvens */
+        .heat-hot { color: #fb923c !important; }
+        .heat-warm { color: #fde047 !important; }
+        .heat-normal { color: #e2e8f0 !important; }
+        .heat-cold { color: #38bdf8 !important; }
+
+        .badge-hot { background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.4); }
+        .badge-warm { background: rgba(250, 204, 21, 0.16); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.35); }
+        .badge-normal { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+        .badge-cold { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.38); }
+
+        .row-action-btn {
+            border: 1px solid var(--border-strong);
+            background: rgba(30, 41, 59, 0.8);
+            color: var(--text-primary);
+            border-radius: 10px;
+            padding: 5px 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .row-action-btn.is-saved {
+            border-color: rgba(245, 158, 11, 0.55);
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--amber-light);
+        }
+
+        .row-action-btn.is-played {
+            border-color: rgba(16, 185, 129, 0.55);
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .num-grid-main {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        @media (min-width: 540px) {
+            .num-grid-main { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+        }
+
+        .num-grid-star {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        @media (min-width: 540px) {
+            .num-grid-star { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+        }
+
+        .pick-btn {
+            border: 1px solid var(--border-subtle);
+            background: rgba(30, 41, 59, 0.55);
+            color: var(--text-primary);
+            border-radius: 11px;
+            padding: 7px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
             font-weight: 800;
             font-size: 13px;
+        }
+
+        .pick-btn small {
+            font-size: 9.5px;
+            font-weight: 700;
+        }
+
+        .pick-btn.is-locked-main {
+            border-color: var(--amber);
+            background: rgba(245, 158, 11, 0.26);
+            color: var(--amber-light);
+        }
+
+        .pick-btn.is-locked-star {
+            border-color: var(--sky);
+            background: rgba(56, 189, 248, 0.24);
+            color: #bae6fd;
+        }
+
+        .pick-btn.is-sys-main {
+            border-color: var(--indigo);
+            background: rgba(99, 102, 241, 0.28);
+            color: #c7d2fe;
+        }
+
+        .pick-btn.is-sys-star {
+            border-color: var(--amber);
+            background: rgba(245, 158, 11, 0.26);
+            color: var(--amber-light);
+        }
+
+        .stat-bar-row {
+            display: grid;
+            grid-template-columns: 34px 1fr 68px;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .stat-bar-track {
+            height: 10px;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .stat-bar-fill.is-star {
+            background: linear-gradient(90deg, #6366f1, #38bdf8);
         }
 
         .code-box {
             background: #020617;
             border: 1px solid var(--border-subtle);
             border-radius: 12px;
-            padding: 12px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 11.5px;
+            padding: 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
             color: #cbd5e1;
             overflow-x: auto;
             white-space: pre;
-            max-height: 240px;
+            max-height: 190px;
         }
 
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 800;
-        }
-
-        .badge-emerald {
-            background: rgba(16, 185, 129, 0.16);
-            color: #6ee7b7;
-            border: 1px solid rgba(16, 185, 129, 0.35);
-        }
-
-        .badge-amber {
-            background: rgba(245, 158, 11, 0.16);
-            color: #fcd34d;
-            border: 1px solid rgba(245, 158, 11, 0.35);
-        }
-
-        /* Toast-meddelande */
         .toast-banner {
             position: fixed;
             left: 50%;
-            bottom: 84px;
-            transform: translateX(-50%) translateY(16px);
-            background: #1e293b;
-            color: #f8fafc;
-            border: 1px solid rgba(245, 158, 11, 0.45);
+            bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.97);
+            border: 1px solid var(--amber);
+            color: var(--text-primary);
             padding: 10px 16px;
-            border-radius: 14px;
-            font-size: 13px;
+            border-radius: 999px;
+            font-size: 12.5px;
             font-weight: 700;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-            z-index: 90;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-            max-width: 90vw;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+            max-width: 92vw;
             text-align: center;
-        }
-
-        .toast-banner.is-visible {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        @media (min-width: 768px) {
-            .toast-banner { bottom: 28px; }
         }
 
         .app-footer {
+            max-width: 960px;
+            margin: 8px auto 0;
+            padding: 0 16px 16px;
             text-align: center;
-            font-size: 11px;
-            color: var(--text-dim);
-            padding: 12px 16px 88px;
-        }
-
-        @media (min-width: 768px) {
-            .app-footer { padding-bottom: 24px; }
+            font-size: 11.5px;
+            color: var(--text-muted);
         }
     </style>
 </head>
 <body>
 
-    <!-- TOPPBAR -->
     <header class="app-header">
         <div class="header-inner">
             <div class="brand-wrap">
-                <div class="brand-logo" aria-hidden="true">EJ</div>
-                <div style="min-width:0;">
+                <div class="brand-badge">EJ</div>
+                <div>
                     <h1 class="brand-title">Eurojackpot Generator</h1>
-                    <p class="brand-sub" id="header-stats-badge">5 huvudnummer (1–50) + 2 stjärnor (1–12)</p>
+                    <p class="brand-sub" id="header-subtitle">Statistisk slumpgenerator • 5 av 50 + 2 av 12</p>
                 </div>
             </div>
 
             <nav class="desktop-nav" aria-label="Huvudmeny">
-                <button type="button" id="top-tab-generator" class="top-tab-btn is-active" onclick="switchTab('generator')">Slumpgenerator</button>
-                <button type="button" id="top-tab-system" class="top-tab-btn" onclick="switchTab('system')">Systemspel</button>
-                <button type="button" id="top-tab-stats" class="top-tab-btn" onclick="switchTab('stats')">Statistik &amp; Vikter</button>
-                <button type="button" id="top-tab-android" class="top-tab-btn" onclick="switchTab('android')">Android-app</button>
+                <button type="button" data-tab="generator" class="nav-tab-btn is-active">🎲 Slumpa</button>
+                <button type="button" data-tab="system" class="nav-tab-btn">🧩 Systemspel</button>
+                <button type="button" data-tab="stats" class="nav-tab-btn">📊 Statistik</button>
+                <button type="button" data-tab="apk" class="nav-tab-btn">📱 Android-app</button>
             </nav>
-
-            <button type="button" onclick="shareOrCopyActiveView()" class="share-btn m3-press" aria-label="Kopiera rader">
-                <span>📋</span>
-                <span id="share-btn-label">Kopiera</span>
-            </button>
         </div>
     </header>
 
-    <!-- HUVUDINNEHÅLL -->
-    <main class="app-main">
+    <main class="main-container">
+        <div class="status-strip">
+            <div class="flex items-center gap-2">
+                <span class="status-dot" id="stats-status-dot"></span>
+                <span id="stats-source-label">Statistik redo (inbyggd bas + GitHub-synk)</span>
+            </div>
+            <button type="button" id="btn-sync-stats" onclick="syncLiveStats(true)" class="btn-ghost m3-press">🔄 Uppdatera statistik</button>
+        </div>
 
         <!-- FLIK 1: SLUMPGENERATOR -->
         <section id="view-generator">
             <div class="card">
-                <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:12px;">
-                    <div>
-                        <h2 class="card-title">🎲 Slumpa Eurojackpot-rader</h2>
-                        <p class="card-desc" style="margin-bottom:0;">Välj viktning utifrån historisk statistik, antal rader och eventuella låsta turnummer.</p>
-                    </div>
-                    <span class="badge badge-emerald" id="stats-sync-pill">● Redo</span>
-                </div>
+                <h2 class="card-title">🎲 Slumpa Eurojackpot-rader</h2>
+                <p class="card-desc">Välj viktning utifrån historisk dragningsfrekvens, lås egna turnummer och spara favoritrader.</p>
 
-                <!-- Viktningsläge -->
-                <div style="margin-bottom:14px;">
-                    <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">1. Välj strategi</div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;">
-                        <button type="button" id="mode-weighted" class="pill-btn is-active m3-press" onclick="setMode('weighted')">🔥 Heta nummer</button>
-                        <button type="button" id="mode-balanced" class="pill-btn m3-press" onclick="setMode('balanced')">⚖️ Balanserad</button>
-                        <button type="button" id="mode-uniform" class="pill-btn m3-press" onclick="setMode('uniform')">🎯 Ren slump</button>
-                        <button type="button" id="mode-cold" class="pill-btn m3-press" onclick="setMode('cold')">❄️ Kalla (underdog)</button>
-                    </div>
-                </div>
-
-                <!-- Antal rader -->
-                <div style="margin-bottom:16px;">
-                    <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">2. Antal rader</div>
-                    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;">
-                        <button type="button" id="count-1" class="count-btn m3-press" onclick="setRowCount(1)">1</button>
-                        <button type="button" id="count-2" class="count-btn m3-press" onclick="setRowCount(2)">2</button>
-                        <button type="button" id="count-4" class="count-btn is-active m3-press" onclick="setRowCount(4)">4</button>
-                        <button type="button" id="count-6" class="count-btn m3-press" onclick="setRowCount(6)">6</button>
-                        <button type="button" id="count-8" class="count-btn m3-press" onclick="setRowCount(8)">8</button>
-                        <button type="button" id="count-12" class="count-btn m3-press" onclick="setRowCount(12)">12</button>
-                    </div>
-                </div>
-
-                <!-- Generera-knapp -->
-                <div class="flex gap-2">
-                    <button type="button" onclick="generateRows()" class="btn-primary flex-1 m3-press">
-                        <span>✨ Generera rader nu</span>
+                <div class="mode-grid" id="mode-selector">
+                    <button type="button" data-mode="weighted" class="mode-btn is-active">
+                        <span class="mode-head">🔥 Heta nummer</span>
+                        <span class="mode-sub">Viktat mot mest dragna</span>
                     </button>
-                    <button type="button" onclick="clearLocks()" class="btn-secondary m3-press" title="Rensa låsta nummer">
-                        <span>🔓 Rensa lås</span>
+                    <button type="button" data-mode="balanced" class="mode-btn">
+                        <span class="mode-head">⚖️ Balanserad</span>
+                        <span class="mode-sub">Blandar heta, varma &amp; kalla</span>
+                    </button>
+                    <button type="button" data-mode="cold" class="mode-btn">
+                        <span class="mode-head">❄️ Kalla nummer</span>
+                        <span class="mode-sub">Fokus på eftersläpande</span>
+                    </button>
+                    <button type="button" data-mode="uniform" class="mode-btn">
+                        <span class="mode-head">🎰 Ren slump</span>
+                        <span class="mode-sub">Helt likformig sannolikhet</span>
                     </button>
                 </div>
-            </div>
 
-            <!-- Genererade rader -->
-            <div class="card">
-                <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:12px;">
-                    <h3 class="card-title" style="margin:0;">🎫 Dina genererade rader</h3>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="toggleShowFreqOnBalls()" id="btn-toggle-ball-freq" class="btn-ghost m3-press">Visa frekvens: På</button>
-                        <button type="button" onclick="copyRowsToClipboard(state.generatedRows, 'Slumpade rader')" class="btn-ghost m3-press">📋 Kopiera alla</button>
-                    </div>
-                </div>
-                <div id="generated-rows-container" class="flex flex-col gap-2"></div>
-            </div>
-
-            <!-- Sparade favoritrader -->
-            <div class="card" id="saved-rows-card">
-                <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:12px;">
+                <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:14px;">
                     <div>
-                        <h3 class="card-title" style="margin:0;">⭐ Sparade rader (<span id="saved-rows-count">0</span>)</h3>
-                        <p class="card-desc" style="margin:2px 0 0;">Tryck på <strong>⭐ Spara</strong> på valfri rad. Spara även en backup-fil innan du byter APK.</p>
+                        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">Antal rader</div>
+                        <div class="chip-row" id="row-count-chips">
+                            <button type="button" data-count="1" class="chip-btn is-active">1</button>
+                            <button type="button" data-count="3" class="chip-btn">3</button>
+                            <button type="button" data-count="5" class="chip-btn">5</button>
+                            <button type="button" data-count="8" class="chip-btn">8</button>
+                            <button type="button" data-count="12" class="chip-btn">12</button>
+                        </div>
                     </div>
+
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="exportBackupJson()" class="btn-ghost m3-press" title="Spara/dela backup på alla sparade & spelade rader">📤 Backup</button>
-                        <button type="button" onclick="toggleRestoreBox()" class="btn-ghost m3-press" title="Läs in sparade & spelade rader från backup">📥 Återställ</button>
+                        <button type="button" id="toggle-odd-even" onclick="toggleFilter('oddEven')" class="toggle-pill is-active">✓ Udda/Jämn balans</button>
+                        <button type="button" id="toggle-sum-range" onclick="toggleFilter('sumRange')" class="toggle-pill is-active">✓ Optimal summa (95–165)</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="generateRows()" class="btn-primary flex-1 m3-press">✨ Generera rader</button>
+                    <button type="button" onclick="toggleLockPanel()" class="btn-secondary m3-press" id="btn-toggle-locks">🔒 Lås nummer (<span id="locked-count-badge">0</span>)</button>
+                </div>
+
+                <div id="lock-numbers-panel" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+                    <div class="flex items-center justify-between gap-2" style="margin-bottom:8px;">
+                        <span style="font-size:12.5px;font-weight:800;">Lås huvudnummer (max 5) &amp; stjärnor (max 2)</span>
+                        <button type="button" onclick="clearLockedNumbers()" class="btn-ghost">Rensa låsta</button>
+                    </div>
+                    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">Huvudnummer (1–50) • Färg = dragningsfrekvens: <span class="heat-hot">🔥 Het</span> <span class="heat-warm">☀️ Varm</span> <span class="heat-normal">⚪ Normal</span> <span class="heat-cold">❄️ Kall</span></div>
+                    <div class="num-grid-main" id="lock-main-grid" style="margin-bottom:10px;"></div>
+                    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">Stjärnnummer (1–12)</div>
+                    <div class="num-grid-star" id="lock-star-grid"></div>
+                </div>
+            </div>
+
+            <!-- GENERERADE RADER -->
+            <div class="card">
+                <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:10px;">
+                    <h2 class="card-title" style="margin:0;">🎯 Dina genererade rader</h2>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="saveAllGeneratedRows()" class="btn-ghost m3-press">⭐ Spara alla</button>
+                        <button type="button" onclick="copyRowsToClipboard(state.generatedRows, 'Genererade rader')" class="btn-ghost m3-press">📋 Kopiera</button>
+                    </div>
+                </div>
+                <div id="generated-rows-list"></div>
+            </div>
+
+            <!-- SPARADE FAVORITRADER -->
+            <div class="card">
+                <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:10px;">
+                    <h2 class="card-title" style="margin:0;">⭐ Sparade rader (<span id="saved-rows-count">0</span>)</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="playAllSavedRows()" class="btn-ghost m3-press" style="color:#6ee7b7;">🎟️ Spela alla</button>
+                        <button type="button" onclick="exportBackupJson()" class="btn-ghost m3-press">📤 Backup</button>
+                        <button type="button" onclick="toggleRestoreBox()" class="btn-ghost m3-press">📥 Återställ</button>
                         <button type="button" onclick="copyRowsToClipboard(state.savedRows, 'Sparade favoritrader')" class="btn-ghost m3-press">📋 Kopiera</button>
                         <button type="button" onclick="clearAllSavedRows()" id="btn-clear-saved-rows" class="btn-ghost m3-press" style="color:#fda4af;">🗑️ Rensa</button>
                     </div>
                 </div>
+                <div id="export-backup-box" class="hidden" style="margin-bottom:12px;padding:12px;background:rgba(2,6,23,0.85);border:1px solid rgba(16,185,129,0.45);border-radius:14px;">
+                    <div class="flex items-center justify-between gap-2" style="margin-bottom:6px;">
+                        <span id="export-backup-summary" style="font-size:12px;font-weight:800;color:#6ee7b7;">📤 Din backup-kod</span>
+                        <button type="button" onclick="document.getElementById('export-backup-box').classList.add('hidden')" class="btn-ghost" style="padding:3px 8px;">✕</button>
+                    </div>
+                    <textarea id="export-json-textarea" rows="4" readonly onclick="this.select()" style="width:100%;background:#020617;border:1px solid var(--border-strong);border-radius:10px;padding:8px;font-size:11px;margin-bottom:8px;color:#e2e8f0;"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="copyExportTextarea()" class="btn-primary" style="padding:7px 12px;font-size:12px;">📋 Kopiera backup-kod</button>
+                        <button type="button" onclick="shareExportBackup()" class="btn-secondary" style="padding:7px 12px;font-size:12px;">📤 Dela / Spara fil</button>
+                    </div>
+                </div>
+
                 <div id="restore-backup-box" class="hidden" style="margin-bottom:12px;padding:12px;background:rgba(2,6,23,0.75);border:1px solid var(--border-strong);border-radius:14px;">
-                    <div style="font-size:12px;font-weight:800;color:var(--amber-light);margin-bottom:6px;">📥 Återställ sparade &amp; spelade rader</div>
-                    <p style="margin:0 0 8px;font-size:12px;color:var(--text-muted);">Välj en sparad <code>.json</code>-fil eller klistra in backup-koden nedan:</p>
+                    <div class="flex items-center justify-between gap-2" style="margin-bottom:8px;">
+                        <span style="font-size:12px;font-weight:800;color:var(--amber-light);">📥 Återställ sparade &amp; spelade rader</span>
+                        <button type="button" onclick="toggleRestoreBox(false)" class="btn-ghost" style="padding:3px 8px;">✕</button>
+                    </div>
                     <div class="flex flex-wrap gap-2" style="margin-bottom:8px;">
-                        <button type="button" onclick="triggerImportBackup()" class="btn-secondary m3-press">📁 Välj .json-fil</button>
-                        <button type="button" onclick="toggleRestoreBox()" class="btn-ghost">Stäng</button>
+                        <label class="btn-secondary" style="padding:7px 12px;font-size:12px;">
+                            📁 Välj .json-fil
+                            <input type="file" id="backup-file-input" accept=".json,application/json,text/plain" onchange="handleImportBackupFile(event)" class="hidden">
+                        </label>
                     </div>
-                    <textarea id="restore-json-textarea" rows="3" placeholder='Klistra in backup-JSON här (t.ex. {"app":"EurojackpotGenerator"...})' style="width:100%;background:#020617;border:1px solid var(--border-strong);border-radius:10px;padding:8px;font-size:11.5px;margin-bottom:8px;"></textarea>
-                    <button type="button" onclick="importBackupFromText()" class="btn-primary" style="padding:8px 14px;font-size:12.5px;">✅ Återställ från text</button>
+                    <textarea id="restore-json-textarea" rows="3" placeholder='Eller klistra in din backup-kod här ({"app":"EurojackpotGenerator"...})' style="width:100%;background:#020617;border:1px solid var(--border-strong);border-radius:10px;padding:8px;font-size:11.5px;margin-bottom:8px;"></textarea>
+                    <button type="button" onclick="importBackupFromText()" class="btn-primary" style="padding:8px 14px;font-size:12px;">✅ Återställ från text</button>
                 </div>
-                <input type="file" id="backup-file-input" accept=".json,application/json,text/plain" class="hidden" onchange="handleImportBackupFile(event)">
-                <div id="saved-rows-container" class="flex flex-col gap-2"></div>
+
+                <div id="saved-rows-list"></div>
             </div>
 
-            <!-- Spelade rader (inlämnade spel) -->
-            <div class="card" id="played-rows-card">
-                <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:12px;">
-                    <div>
-                        <h3 class="card-title" style="margin:0;">🎟️ Spelade rader (<span id="played-rows-count">0</span>)</h3>
-                        <p class="card-desc" style="margin:2px 0 0;">Logga rader som du faktiskt har lämnat in och spelat.</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="markAllSavedAsPlayed()" id="btn-play-all-saved" class="btn-ghost m3-press" style="color:#6ee7b7;display:none;">🎟️ Spela alla favoriter</button>
-                        <button type="button" onclick="copyRowsToClipboard(state.playedRows, 'Spelade Eurojackpot-rader')" class="btn-ghost m3-press">📋 Kopiera spelade</button>
-                        <button type="button" onclick="clearAllPlayedRows()" id="btn-clear-played-rows" class="btn-ghost m3-press" style="color:#fda4af;">🗑️ Rensa alla</button>
-                    </div>
-                </div>
-                <div id="played-rows-container" class="flex flex-col gap-2"></div>
-            </div>
-
-            <!-- Lås egna turnummer -->
+            <!-- SPELADE RADER -->
             <div class="card">
-                <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:8px;">
-                    <h3 class="card-title" style="margin:0;">🔒 Lås fasta nummer (valfritt)</h3>
-                    <span id="lock-summary-text" style="font-size:12px;color:var(--text-muted);font-weight:700;">0 huvud • 0 stjärnor</span>
+                <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:10px;">
+                    <h2 class="card-title" style="margin:0;">🎟️ Spelade rader (<span id="played-rows-count">0</span>)</h2>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="copyRowsToClipboard(state.playedRows, 'Spelade rader')" class="btn-ghost m3-press">📋 Kopiera</button>
+                        <button type="button" onclick="clearAllPlayedRows()" id="btn-clear-played-rows" class="btn-ghost m3-press" style="color:#fda4af;">🗑️ Rensa</button>
+                    </div>
                 </div>
-                <p class="card-desc">Tryck på nummer nedan för att låsa dem i samtliga genererade rader (max 5 huvudnummer och 2 stjärnnummer).</p>
-
-                <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">HUVUDNUMMER (1–50)</div>
-                <div id="lock-grid-main" class="number-grid-50" style="margin-bottom:14px;"></div>
-
-                <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">STJÄRNNUMMER (1–12)</div>
-                <div id="lock-grid-star" class="number-grid-12"></div>
+                <div id="played-rows-list"></div>
             </div>
         </section>
 
         <!-- FLIK 2: SYSTEMSPEL -->
         <section id="view-system" class="hidden">
             <div class="card">
-                <h2 class="card-title">🧮 Matematiskt Systemspel &amp; Reducering</h2>
-                <p class="card-desc">Välj en större pool med nummer (t.ex. 7–10 huvudnummer och 2–4 stjärnor) och skapa antingen fullt system eller ett budgetoptimerat reducerat system.</p>
+                <h2 class="card-title">🧩 Systemspel &amp; Reducering</h2>
+                <p class="card-desc">Välj 6–10 huvudnummer och 2–5 stjärnnummer för att skapa ett matematiskt eller reducerat system.</p>
 
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px;">
-                    <div style="background:rgba(2,6,23,0.6);border:1px solid var(--border-subtle);border-radius:14px;padding:12px;">
-                        <div style="font-size:11px;font-weight:800;color:var(--text-muted);">VALD NUMMERPOOL</div>
-                        <div id="sys-pool-summary" style="font-size:15px;font-weight:800;margin-top:4px;">7 huvud • 2 stjärnor</div>
-                        <div id="sys-full-combos" style="font-size:12px;color:var(--amber-light);margin-top:2px;">Fullt system: 21 rader</div>
-                    </div>
-
-                    <div style="background:rgba(2,6,23,0.6);border:1px solid var(--border-subtle);border-radius:14px;padding:12px;">
-                        <label for="sys-target-rows" style="display:block;font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">MAX ANTAL RADER (REDUCERING)</label>
-                        <div class="flex items-center gap-2">
-                            <input type="number" id="sys-target-rows" value="12" min="1" max="250" class="stat-input" style="width:84px;text-align:left;padding-left:10px;">
-                            <button type="button" onclick="autoPickHotSystem()" class="btn-ghost flex-1 m3-press">🔥 Välj 8 heta</button>
-                        </div>
+                <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:10px;">
+                    <span style="font-size:12.5px;font-weight:800;">Huvudnummer (<span id="sys-main-count">0</span>/10 valda)</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="autoPickSystemNumbers()" class="btn-secondary">✨ Välj 7 heta</button>
+                        <button type="button" onclick="clearSystemSelection()" class="btn-ghost">Rensa</button>
                     </div>
                 </div>
+                <div class="num-grid-main" id="sys-main-grid" style="margin-bottom:12px;"></div>
 
-                <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">
-                    HUVUDNUMMER (Tryck = Pool, Tryck igen = Grön nyckelboll, Tredje = Av)
+                <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">Stjärnnummer (<span id="sys-star-count">0</span>/5 valda)</div>
+                <div class="num-grid-star" id="sys-star-grid" style="margin-bottom:14px;"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:12px;">
+                    <div class="chip-row" id="sys-reduce-chips">
+                        <button type="button" data-max="0" class="chip-btn is-active">Fullt system</button>
+                        <button type="button" data-max="12" class="chip-btn">Max 12 rader</button>
+                        <button type="button" data-max="24" class="chip-btn">Max 24 rader</button>
+                        <button type="button" data-max="50" class="chip-btn">Max 50 rader</button>
+                    </div>
+                    <button type="button" onclick="buildSystemRows()" class="btn-primary m3-press">🧩 Skapa systemrader</button>
                 </div>
-                <div id="sys-grid-main" class="number-grid-50" style="margin-bottom:14px;"></div>
 
-                <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">STJÄRNNUMMER (1–12)</div>
-                <div id="sys-grid-star" class="number-grid-12" style="margin-bottom:16px;"></div>
-
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="buildSystemRows(false)" class="btn-primary flex-1 m3-press">⚡ Skapa reducerat system</button>
-                    <button type="button" onclick="buildSystemRows(true)" class="btn-secondary m3-press">📦 Fullt system</button>
-                </div>
+                <div id="sys-summary-bar" style="font-size:12px;color:var(--text-secondary);"></div>
             </div>
 
-            <div class="card">
-                <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:12px;">
-                    <h3 class="card-title" style="margin:0;">📋 Systemrader (<span id="sys-result-count">0</span>)</h3>
+            <div class="card" id="sys-results-card">
+                <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:10px;">
+                    <h2 class="card-title" style="margin:0;">📋 Systemrader (<span id="sys-rows-count">0</span>)</h2>
                     <div class="flex gap-2">
-                        <button type="button" onclick="copyRowsToClipboard(state.sysGeneratedRows, 'Systemrader')" class="btn-ghost m3-press">📋 Kopiera</button>
-                        <button type="button" onclick="exportSystemFile('txt')" class="btn-ghost m3-press">⬇️ .TXT</button>
-                        <button type="button" onclick="exportSystemFile('csv')" class="btn-ghost m3-press">⬇️ .CSV</button>
+                        <button type="button" onclick="saveAllSystemRows()" class="btn-ghost">⭐ Spara alla</button>
+                        <button type="button" onclick="copyRowsToClipboard(state.systemRows, 'Systemrader')" class="btn-ghost">📋 Kopiera</button>
                     </div>
                 </div>
-                <div id="sys-rows-container" class="flex flex-col gap-2"></div>
+                <div id="sys-rows-list"></div>
             </div>
         </section>
 
-        <!-- FLIK 3: STATISTIK & VIKTER -->
+        <!-- FLIK 3: STATISTIK -->
         <section id="view-stats" class="hidden">
             <div class="card">
-                <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:8px;">
+                <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:10px;">
                     <div>
-                        <h2 class="card-title" style="margin:0;">📊 Dragningsfrekvens &amp; Automatisk Synk</h2>
-                        <p class="card-desc" id="stats-last-updated-text" style="margin:4px 0 0;">Källa: Inbyggd grundstatistik</p>
+                        <h2 class="card-title" style="margin:0;">📊 Dragningsfrekvens &amp; Värmekarta</h2>
+                        <p class="card-desc" style="margin:2px 0 0;" id="stats-meta-text">Visar antal dragningar per nummer.</p>
                     </div>
-                    <button type="button" id="btn-sync-stats" onclick="syncStatsFromGitHub(true)" class="btn-primary m3-press" style="padding:10px 16px;font-size:13px;">
-                        <span>🔄 Uppdatera statistik</span>
-                    </button>
-                </div>
-
-                <div class="flex flex-wrap gap-2" style="margin-top:12px;">
-                    <button type="button" onclick="togglePasteImportBox()" class="btn-secondary m3-press">📋 Klistra in tabell manuellt</button>
-                    <button type="button" onclick="resetDefaultStats()" class="btn-ghost m3-press">↺ Återställ grundvärden</button>
-                </div>
-
-                <!-- Manuell inklistring -->
-                <div id="paste-import-box" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);">
-                    <label for="paste-stats-textarea" style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">
-                        Klistra in kopierad nummerstatistik (t.ex. från euro-jackpot.net) så tolkas alla frekvenser automatiskt:
-                    </label>
-                    <textarea id="paste-stats-textarea" rows="4" placeholder="Exempel: 20  108 ..." style="width:100%;background:#020617;border:1px solid var(--border-strong);border-radius:12px;padding:10px;font-size:12px;margin-bottom:8px;"></textarea>
                     <div class="flex gap-2">
-                        <button type="button" onclick="parsePastedStats()" class="btn-primary" style="padding:9px 14px;font-size:13px;">✅ Läs in siffror</button>
-                        <button type="button" onclick="togglePasteImportBox()" class="btn-ghost">Avbryt</button>
+                        <button type="button" onclick="syncLiveStats(true)" class="btn-secondary">🔄 Synka GitHub</button>
+                        <button type="button" onclick="toggleStatsSort()" id="btn-stats-sort" class="btn-secondary">🔥 Sortera: Hetast</button>
+                        <button type="button" onclick="resetStatsToDefault()" class="btn-ghost">Återställ bas</button>
                     </div>
-                </div>
-            </div>
-
-            <!-- Frekvenstabeller -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
-                <div class="card">
-                    <h3 class="card-title">⚪ Huvudnummer (1–50)</h3>
-                    <p class="card-desc">Antal dragningar per nummer. Du kan även justera enskilda värden direkt.</p>
-                    <div id="stats-list-main" class="flex flex-col gap-2" style="max-height:460px;overflow-y:auto;padding-right:4px;"></div>
-                </div>
-
-                <div class="card">
-                    <h3 class="card-title">⭐ Stjärnnummer (1–12)</h3>
-                    <p class="card-desc">Antal dragningar per Euro-stjärnnummer.</p>
-                    <div id="stats-list-star" class="flex flex-col gap-2"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- FLIK 4: ANDROID-APP & APK -->
-        <section id="view-android" class="hidden">
-            <div class="card">
-                <span class="badge badge-amber" style="margin-bottom:8px;">Android APK &amp; GitHub Actions</span>
-                <h2 class="card-title">📱 Bygg &amp; uppdatera din Android-app (.apk)</h2>
-                <p class="card-desc">
-                    Din app hämtar automatiskt färsk statistik från <code>stats.json</code> på GitHub varje onsdag och lördag – så du behöver <strong>inte</strong> bygga om APK:n bara för att nya dragningar sker!
-                </p>
-
-                <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:14px;padding:12px;margin-bottom:14px;font-size:13px;">
-                    <strong style="color:#6ee7b7;">Viktigt vid ominstallation av ny .apk på Android:</strong>
-                    <ol style="margin:6px 0 0 18px;padding:0;color:#cbd5e1;">
-                        <li><strong>Avinstallera den gamla Eurojackpot-appen</strong> från mobilen först (annars blockerar Android ny debug-signatur).</li>
-                        <li>Packa upp den nedladdade <code>.zip</code>-filen från GitHub Actions.</li>
-                        <li>Öppna <code>app-debug.apk</code> via mobilens <strong>Filer</strong>-app och tryck <strong>Installera</strong>.</li>
-                    </ol>
                 </div>
 
                 <div class="flex flex-wrap gap-2" style="margin-bottom:14px;">
-                    <button type="button" onclick="downloadFile('package.json', getPackageJsonContent(), 'application/json')" class="btn-secondary m3-press">⬇️ Ladda ner package.json</button>
-                    <button type="button" onclick="downloadFile('build-apk.yml', getBuildApkYamlContent(), 'text/yaml')" class="btn-secondary m3-press">⬇️ Ladda ner build-apk.yml</button>
-                    <button type="button" onclick="copyTextFallback(getBuildApkYamlContent(), 'build-apk.yml kopierad!')" class="btn-ghost m3-press">📋 Kopiera YAML</button>
+                    <span class="badge-hot" style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;">🔥 Het (topp 25%)</span>
+                    <span class="badge-warm" style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;">☀️ Varm</span>
+                    <span class="badge-normal" style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;">⚪ Normal</span>
+                    <span class="badge-cold" style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;">❄️ Kall (botten 25%)</span>
                 </div>
 
-                <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">.github/workflows/build-apk.yml (Node 24 / Actions v5, manuell start)</div>
-                <div class="code-box" id="apk-yaml-preview"></div>
+                <div class="grid grid-cols-2 gap-3" style="margin-bottom:14px;">
+                    <div style="background:rgba(30,41,59,0.5);padding:10px;border-radius:14px;border:1px solid var(--border-subtle);">
+                        <div style="font-size:11px;color:var(--text-secondary);">Hetaste huvudnummer</div>
+                        <div id="stat-top-main" style="font-size:14px;font-weight:800;color:#fb923c;margin-top:2px;">–</div>
+                    </div>
+                    <div style="background:rgba(30,41,59,0.5);padding:10px;border-radius:14px;border:1px solid var(--border-subtle);">
+                        <div style="font-size:11px;color:var(--text-secondary);">Hetaste stjärnnummer</div>
+                        <div id="stat-top-star" style="font-size:14px;font-weight:800;color:#fde047;margin-top:2px;">–</div>
+                    </div>
+                </div>
+
+                <h3 style="font-size:13.5px;font-weight:800;margin:0 0 8px;">Huvudnummer (1–50)</h3>
+                <div id="stats-bars-main" style="margin-bottom:16px;"></div>
+
+                <h3 style="font-size:13.5px;font-weight:800;margin:0 0 8px;">Stjärnnummer (1–12)</h3>
+                <div id="stats-bars-star"></div>
             </div>
         </section>
 
-    </main>
+        <!-- FLIK 4: ANDROID APK -->
+        <section id="view-apk" class="hidden">
+            <div class="card">
+                <h2 class="card-title">📱 Bygg &amp; uppdatera Android-APK via GitHub</h2>
+                <p class="card-desc">Denna app är 100 % fristående och fungerar offline i Android WebView. Följ stegen nedan när du vill bygga en ny APK.</p>
 
-    <!-- MOBIL BOTTENMENY -->
-    <nav class="mobile-bottom-nav" aria-label="Mobilmeny">
-        <button type="button" id="bottom-tab-generator" class="bottom-nav-btn is-active" onclick="switchTab('generator')">
-            <span class="nav-icon">🎲</span>
-            <span>Slumpa</span>
-        </button>
-        <button type="button" id="bottom-tab-system" class="bottom-nav-btn" onclick="switchTab('system')">
-            <span class="nav-icon">🧮</span>
-            <span>System</span>
-        </button>
-        <button type="button" id="bottom-tab-stats" class="bottom-nav-btn" onclick="switchTab('stats')">
-            <span class="nav-icon">📊</span>
-            <span>Statistik</span>
-        </button>
-        <button type="button" id="bottom-tab-android" class="bottom-nav-btn" onclick="switchTab('android')">
-            <span class="nav-icon">📱</span>
-            <span>Android</span>
-        </button>
-    </nav>
+                <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:14px;padding:12px;margin-bottom:14px;font-size:12.5px;">
+                    <strong>Viktigt vid installation på Android:</strong><br>
+                    1. Gör först <strong>📤 Backup</strong> av dina sparade och spelade rader i gamla appen.<br>
+                    2. <strong>Avinstallera den gamla Eurojackpot-appen</strong> från telefonen innan du installerar nya <code>app-debug.apk</code> (annars blockerar Android olika debug-signaturer).<br>
+                    3. Öppna nya appen och tryck <strong>📥 Återställ</strong> för att läsa in dina rader igen.
+                </div>
 
-    <!-- TOAST -->
-    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
-
-    <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v4.2</strong> • Optimerad Offline-först Android APK &amp; Webb
-    </footer>
-
-    <script>
-        /* =========================================================
-           1. GRUNDSTATISTIK & STATE
-           ========================================================= */
-        const DEFAULT_MAIN_FREQ = {
-            1: 95, 2: 91, 3: 101, 4: 94, 5: 89, 6: 103, 7: 106, 8: 98, 9: 96, 10: 102,
-            11: 109, 12: 97, 13: 99, 14: 104, 15: 93, 16: 107, 17: 98, 18: 102, 19: 101, 20: 112,
-            21: 99, 22: 95, 23: 103, 24: 94, 25: 98, 26: 92, 27: 96, 28: 97, 29: 101, 30: 95,
-            31: 93, 32: 99, 33: 104, 34: 108, 35: 106, 36: 92, 37: 96, 38: 95, 39: 99, 40: 103,
-            41: 91, 42: 97, 43: 94, 44: 100, 45: 102, 46: 96, 47: 95, 48: 88, 49: 108, 50: 94
-        };
-
-        const DEFAULT_STAR_FREQ = {
-            1: 158, 2: 151, 3: 174, 4: 156, 5: 171, 6: 154,
-            7: 152, 8: 162, 9: 160, 10: 157, 11: 118, 12: 115
-        };
-
-        const STORAGE_KEYS = {
-            STATS: 'ej_stats_cache_v3',
-            PREFS: 'ej_user_prefs_v3',
-            SAVED_ROWS: 'ej_saved_rows_v1',
-            PLAYED_ROWS: 'ej_played_rows_v1'
-        };
-
-        // Fallback-URL till ditt GitHub-repos stats.json så även lokal APK hämtar färska siffror
-        const GITHUB_RAW_STATS_URL = 'https://raw.githubusercontent.com/kentLundgren/EuroJackpotGenerator/main/stats.json';
-
-        const state = {
-            activeTab: 'generator',
-            mode: 'weighted',
-            rowCount: 4,
-            showFreqOnBalls: true,
-            mainFreq: { ...DEFAULT_MAIN_FREQ },
-            starFreq: { ...DEFAULT_STAR_FREQ },
-            statsSource: 'Inbyggd grundstatistik',
-            statsUpdatedAt: null,
-            lockedMain: new Set(),
-            lockedStar: new Set(),
-            generatedRows: [],
-            savedRows: [],
-            playedRows: [],
-            sysPoolMain: new Set([7, 11, 16, 20, 34, 35, 49]),
-            sysBankMain: new Set(),
-            sysPoolStar: new Set([3, 5]),
-            sysGeneratedRows: [],
-            statsRendered: false,
-            freqBounds: { mainMin: 88, mainMax: 112, starMin: 115, starMax: 174 }
-        };
-
-        function recomputeFreqBounds() {
-            const mVals = Object.values(state.mainFreq);
-            const sVals = Object.values(state.starFreq);
-            state.freqBounds = {
-                mainMin: Math.min(...mVals),
-                mainMax: Math.max(...mVals),
-                starMin: Math.min(...sVals),
-                starMax: Math.max(...sVals)
-            };
-        }
-
-        /* =========================================================
-           2. HJÄLPFUNKTIONER & LAGRING
-           ========================================================= */
-        let toastTimer = null;
-        function showToast(msg) {
-            const el = document.getElementById('toast-banner');
-            if (!el) return;
-            el.textContent = msg;
-            el.classList.add('is-visible');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2600);
-        }
-
-        function triggerHaptic(ms = 12) {
-            try {
-                if (navigator.vibrate) navigator.vibrate(ms);
-            } catch (_) {}
-        }
-
-        function saveLocalPrefs() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify({
-                    mode: state.mode,
-                    rowCount: state.rowCount,
-                    showFreqOnBalls: state.showFreqOnBalls,
-                    lockedMain: [...state.lockedMain],
-                    lockedStar: [...state.lockedStar]
-                }));
-            } catch (_) {}
-        }
-
-        function loadLocalCache() {
-            try {
-                const rawStats = localStorage.getItem(STORAGE_KEYS.STATS);
-                if (rawStats) {
-                    const parsed = JSON.parse(rawStats);
-                    if (parsed && parsed.mainFreq && parsed.starFreq) {
-                        state.mainFreq = { ...DEFAULT_MAIN_FREQ, ...parsed.mainFreq };
-                        state.starFreq = { ...DEFAULT_STAR_FREQ, ...parsed.starFreq };
-                        state.statsSource = parsed.source || 'Cachad stats.json';
-                        state.statsUpdatedAt = parsed.updatedAt || null;
-                    }
-                }
-                const rawPrefs = localStorage.getItem(STORAGE_KEYS.PREFS);
-                if (rawPrefs) {
-                    const p = JSON.parse(rawPrefs);
-                    if (p.mode) state.mode = p.mode;
-                    if (p.rowCount) state.rowCount = p.rowCount;
-                    if (typeof p.showFreqOnBalls === 'boolean') state.showFreqOnBalls = p.showFreqOnBalls;
-                    if (Array.isArray(p.lockedMain)) state.lockedMain = new Set(p.lockedMain.slice(0, 5));
-                    if (Array.isArray(p.lockedStar)) state.lockedStar = new Set(p.lockedStar.slice(0, 2));
-                }
-                // Läs in och migrera sparade favoritrader (stödjer både nuvarande och äldre format)
-                const rawSavedRows = localStorage.getItem(STORAGE_KEYS.SAVED_ROWS) || localStorage.getItem('ej_saved_rows');
-                if (rawSavedRows) {
-                    const parsedRows = JSON.parse(rawSavedRows);
-                    if (Array.isArray(parsedRows)) {
-                        state.savedRows = parsedRows
-                            .filter(r => r && Array.isArray(r.main) && Array.isArray(r.stars))
-                            .map((r, i) => ({
-                                id: r.id || `fav_migrated_${i}_${Date.now()}`,
-                                sig: r.sig || getRowSignature(r),
-                                main: [...r.main].map(Number).sort((a, b) => a - b),
-                                stars: [...r.stars].map(Number).sort((a, b) => a - b),
-                                origin: r.origin || 'Sparad',
-                                savedAt: r.savedAt || ''
-                            }));
-                        persistSavedFavoriteRows();
-                    }
-                }
-                // Läs in och migrera spelade rader
-                const rawPlayedRows = localStorage.getItem(STORAGE_KEYS.PLAYED_ROWS) || localStorage.getItem('ej_played_rows');
-                if (rawPlayedRows) {
-                    const parsedPlayed = JSON.parse(rawPlayedRows);
-                    if (Array.isArray(parsedPlayed)) {
-                        state.playedRows = parsedPlayed
-                            .filter(r => r && Array.isArray(r.main) && Array.isArray(r.stars))
-                            .map((r, i) => ({
-                                id: r.id || `play_migrated_${i}_${Date.now()}`,
-                                sig: r.sig || getRowSignature(r),
-                                main: [...r.main].map(Number).sort((a, b) => a - b),
-                                stars: [...r.stars].map(Number).sort((a, b) => a - b),
-                                origin: r.origin || 'Spelad',
-                                playedAt: r.playedAt || ''
-                            }));
-                        persistPlayedRows();
-                    }
-                }
-            } catch (_) {}
-        }
-
-        function exportBackupJson() {
-            const payload = {
-                app: 'EurojackpotGenerator',
-                version: '4.2',
-                exportedAt: new Date().toISOString(),
-                savedRows: state.savedRows,
-                playedRows: state.playedRows
-            };
-            const jsonStr = JSON.stringify(payload, null, 2);
-            const dateStr = new Date().toISOString().slice(0, 10);
-            const filename = `eurojackpot-rader-${dateStr}.json`;
-
-            // 1. Försök med Android/mobilens inbyggda Dela/Spara-meny (fungerar perfekt i APK WebView!)
-            try {
-                const file = new File([jsonStr], filename, { type: 'application/json' });
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    navigator.share({
-                        title: 'Eurojackpot Backup',
-                        text: 'Backup av sparade och spelade rader',
-                        files: [file]
-                    }).then(() => {
-                        showToast('✅ Backup delad / sparad!');
-                    }).catch(() => {});
-                    copyTextFallback(jsonStr, '📤 Välj Spara i Filer/Drive (kopierad till urklipp)');
-                    return;
-                }
-            } catch (_) {}
-
-            // 2. Fallback: kopiera till urklipp + trigga vanlig filnedladdning i webbläsare
-            copyTextFallback(jsonStr, '📋 Backup-kod kopierad till urklipp!');
-            try {
-                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-            } catch (_) {}
-        }
-
-        function toggleRestoreBox() {
-            const box = document.getElementById('restore-backup-box');
-            if (box) box.classList.toggle('hidden');
-        }
-
-        function applyBackupJsonString(rawStr) {
-            const data = JSON.parse(String(rawStr || '{}'));
-            let addedSaved = 0;
-            let addedPlayed = 0;
-
-            if (Array.isArray(data.savedRows)) {
-                const existingSigs = new Set(state.savedRows.map(r => r.sig));
-                for (const r of data.savedRows) {
-                    if (r && Array.isArray(r.main) && Array.isArray(r.stars)) {
-                        const sig = r.sig || getRowSignature(r);
-                        if (!existingSigs.has(sig)) {
-                            existingSigs.add(sig);
-                            state.savedRows.push({
-                                id: r.id || `fav_imp_${Date.now()}_${addedSaved}`,
-                                sig,
-                                main: [...r.main].map(Number).sort((a, b) => a - b),
-                                stars: [...r.stars].map(Number).sort((a, b) => a - b),
-                                origin: r.origin || 'Importerad',
-                                savedAt: r.savedAt || ''
-                            });
-                            addedSaved++;
-                        }
-                    }
-                }
-            }
-
-            if (Array.isArray(data.playedRows)) {
-                const existingIds = new Set(state.playedRows.map(r => r.id));
-                for (const r of data.playedRows) {
-                    if (r && Array.isArray(r.main) && Array.isArray(r.stars)) {
-                        const id = r.id || `play_imp_${Date.now()}_${addedPlayed}`;
-                        if (!existingIds.has(id)) {
-                            existingIds.add(id);
-                            state.playedRows.push({
-                                id,
-                                sig: r.sig || getRowSignature(r),
-                                main: [...r.main].map(Number).sort((a, b) => a - b),
-                                stars: [...r.stars].map(Number).sort((a, b) => a - b),
-                                origin: r.origin || 'Importerad',
-                                playedAt: r.playedAt || ''
-                            });
-                            addedPlayed++;
-                        }
-                    }
-                }
-            }
-
-            persistSavedFavoriteRows();
-            persistPlayedRows();
-            renderSavedRows();
-            renderPlayedRows();
-            syncSaveButtonsState();
-            syncPlayButtonsState();
-            const box = document.getElementById('restore-backup-box');
-            if (box) box.classList.add('hidden');
-            showToast(`✅ Läste in ${addedSaved} sparade och ${addedPlayed} spelade rader!`);
-        }
-
-        function importBackupFromText() {
-            const raw = document.getElementById('restore-json-textarea')?.value || '';
-            if (!raw.trim()) {
-                showToast('Klistra in backup-texten först.');
-                return;
-            }
-            try {
-                applyBackupJsonString(raw);
-            } catch (_) {
-                showToast('Ogiltig backup-text (kunde inte läsa JSON).');
-            }
-        }
-
-        function triggerImportBackup() {
-            const input = document.getElementById('backup-file-input');
-            if (input) {
-                input.value = '';
-                input.click();
-            }
-        }
-
-        function handleImportBackupFile(event) {
-            const file = event.target?.files?.[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = () => {
-                try {
-                    applyBackupJsonString(reader.result);
-                } catch (_) {
-                    showToast('Ogiltig backup-fil (kunde inte läsa JSON).');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function persistSavedFavoriteRows() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.SAVED_ROWS, JSON.stringify(state.savedRows));
-            } catch (_) {}
-        }
-
-        function persistPlayedRows() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.PLAYED_ROWS, JSON.stringify(state.playedRows));
-            } catch (_) {}
-        }
-
-        function getRowSignature(row) {
-            return `${row.main.join('-')}|${row.stars.join('-')}`;
-        }
-
-        function copyTextFallback(text, successMsg = 'Kopierat till urklipp!') {
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                triggerHaptic(14);
-                showToast(successMsg);
-            } catch (_) {
-                showToast('Kunde inte kopiera automatiskt.');
-            }
-        }
-
-        function downloadFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast(`Laddade ner ${filename}`);
-        }
-
-        /* =========================================================
-           3. NAVIGERING (CSS-KLASSBASERAD, 0 MS)
-           ========================================================= */
-        function switchTab(tabName) {
-            state.activeTab = tabName;
-            const tabs = ['generator', 'system', 'stats', 'android'];
-
-            for (const t of tabs) {
-                const view = document.getElementById(`view-${t}`);
-                const topBtn = document.getElementById(`top-tab-${t}`);
-                const botBtn = document.getElementById(`bottom-tab-${t}`);
-                const active = t === tabName;
-
-                if (view) view.classList.toggle('hidden', !active);
-                if (topBtn) topBtn.classList.toggle('is-active', active);
-                if (botBtn) botBtn.classList.toggle('is-active', active);
-            }
-
-            if (tabName === 'system') {
-                renderSystemGrids();
-                if (state.sysGeneratedRows.length === 0) buildSystemRows(false);
-            } else if (tabName === 'stats' && !state.statsRendered) {
-                renderStatsTables();
-                state.statsRendered = true;
-            } else if (tabName === 'android') {
-                const prev = document.getElementById('apk-yaml-preview');
-                if (prev && !prev.textContent) prev.textContent = getBuildApkYamlContent();
-            }
-
-            triggerHaptic(8);
-        }
-
-        function shareOrCopyActiveView() {
-            if (state.activeTab === 'system' && state.sysGeneratedRows.length > 0) {
-                copyRowsToClipboard(state.sysGeneratedRows, 'Eurojackpot Systemrader');
-            } else {
-                copyRowsToClipboard(state.generatedRows, 'Eurojackpot Slumpade rader');
-            }
-        }
-
-        /* =========================================================
-           4. SLUMPGENERATOR & BOLL-RENDERING
-           ========================================================= */
-        function setMode(mode) {
-            state.mode = mode;
-            ['weighted', 'balanced', 'uniform', 'cold'].forEach(m => {
-                const btn = document.getElementById(`mode-${m}`);
-                if (btn) btn.classList.toggle('is-active', m === mode);
-            });
-            saveLocalPrefs();
-            generateRows();
-        }
-
-        function setRowCount(count) {
-            state.rowCount = count;
-            [1, 2, 4, 6, 8, 12].forEach(c => {
-                const btn = document.getElementById(`count-${c}`);
-                if (btn) btn.classList.toggle('is-active', c === count);
-            });
-            saveLocalPrefs();
-            generateRows();
-        }
-
-        function toggleShowFreqOnBalls() {
-            state.showFreqOnBalls = !state.showFreqOnBalls;
-            const btn = document.getElementById('btn-toggle-ball-freq');
-            if (btn) btn.textContent = `Visa frekvens: ${state.showFreqOnBalls ? 'På' : 'Av'}`;
-            saveLocalPrefs();
-            renderGeneratedRows();
-            renderSavedRows();
-            renderPlayedRows();
-            renderSystemResults();
-        }
-
-        function computeWeight(freq, minFreq, maxFreq, mode) {
-            if (mode === 'uniform') return 1;
-            const span = Math.max(1, maxFreq - minFreq);
-            const norm = (freq - minFreq) / span; // 0..1
-            if (mode === 'weighted') return 0.35 + Math.pow(norm, 1.6) * 2.2;
-            if (mode === 'cold') return 0.35 + Math.pow(1 - norm, 1.6) * 2.2;
-            // balanced
-            return 0.75 + norm * 0.75;
-        }
-
-        function weightedSampleWithoutReplacement(pool, count, freqMap, mode, isStar = false) {
-            const minF = isStar ? state.freqBounds.starMin : state.freqBounds.mainMin;
-            const maxF = isStar ? state.freqBounds.starMax : state.freqBounds.mainMax;
-
-            const candidates = pool.map(num => ({
-                num,
-                w: computeWeight(freqMap[num] ?? minF, minF, maxF, mode)
-            }));
-
-            const picked = [];
-            while (picked.length < count && candidates.length > 0) {
-                const totalW = candidates.reduce((acc, c) => acc + c.w, 0);
-                let r = Math.random() * totalW;
-                let chosenIdx = 0;
-                for (let i = 0; i < candidates.length; i++) {
-                    r -= candidates[i].w;
-                    if (r <= 0) {
-                        chosenIdx = i;
-                        break;
-                    }
-                }
-                picked.push(candidates[chosenIdx].num);
-                candidates.splice(chosenIdx, 1);
-            }
-            return picked.sort((a, b) => a - b);
-        }
-
-        function generateRows() {
-            const rows = [];
-            const lockedM = [...state.lockedMain].sort((a, b) => a - b);
-            const lockedS = [...state.lockedStar].sort((a, b) => a - b);
-
-            const availMain = [];
-            for (let n = 1; n <= 50; n++) {
-                if (!state.lockedMain.has(n)) availMain.push(n);
-            }
-            const availStar = [];
-            for (let s = 1; s <= 12; s++) {
-                if (!state.lockedStar.has(s)) availStar.push(s);
-            }
-
-            const seenSignatures = new Set();
-            let guard = 0;
-
-            while (rows.length < state.rowCount && guard < 300) {
-                guard++;
-                const extraMain = weightedSampleWithoutReplacement(availMain, 5 - lockedM.length, state.mainFreq, state.mode, false);
-                const extraStar = weightedSampleWithoutReplacement(availStar, 2 - lockedS.length, state.starFreq, state.mode, true);
-
-                const main = [...lockedM, ...extraMain].sort((a, b) => a - b);
-                const stars = [...lockedS, ...extraStar].sort((a, b) => a - b);
-                const sig = `${main.join(',')}|${stars.join(',')}`;
-
-                if (!seenSignatures.has(sig) || guard > 220) {
-                    seenSignatures.add(sig);
-                    rows.push({ main, stars });
-                }
-            }
-
-            state.generatedRows = rows;
-            renderGeneratedRows();
-            triggerHaptic(12);
-        }
-
-        function getFreqHeatClass(freq, isStar) {
-            const minF = isStar ? state.freqBounds.starMin : state.freqBounds.mainMin;
-            const maxF = isStar ? state.freqBounds.starMax : state.freqBounds.mainMax;
-            const ratio = (freq - minF) / Math.max(1, maxF - minF);
-            if (ratio >= 0.72) return 'freq-hot';
-            if (ratio >= 0.45) return 'freq-warm';
-            if (ratio >= 0.22) return 'freq-normal';
-            return 'freq-cold';
-        }
-
-        function renderBallHtml(num, isStar) {
-            const freq = isStar ? state.starFreq[num] : state.mainFreq[num];
-            const heatClass = getFreqHeatClass(freq, isStar);
-            const badge = state.showFreqOnBalls
-                ? `<span class="freq-badge ${heatClass}" title="Dragen ${freq} gånger">${freq}x</span>`
-                : '';
-            return `<span class="ball-circle ${isStar ? 'ball-star' : 'ball-main'}">${num}${badge}</span>`;
-        }
-
-        function renderGeneratedRows() {
-            const container = document.getElementById('generated-rows-container');
-            if (!container) return;
-
-            const savedSigs = new Set(state.savedRows.map(r => r.sig));
-            const playedSigs = new Set(state.playedRows.map(r => r.sig));
-
-            container.innerHTML = state.generatedRows.map((row, idx) => {
-                const mainBallsHtml = row.main.map(n => renderBallHtml(n, false)).join('');
-                const starBallsHtml = row.stars.map(s => renderBallHtml(s, true)).join('');
-                const sig = getRowSignature(row);
-                const isAlreadySaved = savedSigs.has(sig);
-                const isAlreadyPlayed = playedSigs.has(sig);
-                return `
-                    <div class="result-row-card">
-                        <div class="row-card-meta">
-                            <span class="row-index-badge" style="font-size:11px;font-weight:800;color:#64748b;min-width:24px;">Rad #${idx + 1}</span>
-                            <div class="flex gap-1-5 row-action-btn" style="padding:0;">
-                                <button type="button" data-save-sig="${sig}" onclick="saveGeneratedRow(${idx})" aria-label="Spara rad"
-                                    class="btn-secondary row-action-btn m3-press"
-                                    style="${isAlreadySaved ? 'background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;' : 'color:var(--amber);'}">
-                                    ${isAlreadySaved ? '✓ Sparad' : '⭐ Spara'}
-                                </button>
-                                <button type="button" data-play-sig="${sig}" onclick="playGeneratedRow(${idx})" aria-label="Markera som spelad"
-                                    class="btn-secondary row-action-btn m3-press"
-                                    style="${isAlreadyPlayed ? 'background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;' : 'color:var(--sky);'}">
-                                    ${isAlreadyPlayed ? '🎟️ Spelad' : '🎟️ Spela'}
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row-balls-strip">
-                            <div class="row-balls-group">${mainBallsHtml}</div>
-                            <div class="row-stars-group">${starBallsHtml}</div>
-                        </div>
+                <div style="margin-bottom:12px;">
+                    <div class="flex items-center justify-between" style="margin-bottom:6px;">
+                        <strong style="font-size:12.5px;">1. package.json</strong>
+                        <button type="button" onclick="copyCodeBlock('code-package-json')" class="btn-ghost">📋 Kopiera</button>
                     </div>
-                `;
-            }).join('');
-        }
+                    <pre class="code-box" id="code-package-json">{
+  "name": "eurojackpot-generator",
+  "version": "4.5.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}</pre>
+                </div>
 
-        /* =========================================================
-           4B. SPARADE FAVORITRADER & SPELADE RADER
-           ========================================================= */
-        function saveRowObject(row, originLabel = 'Slump') {
-            if (!row || !Array.isArray(row.main) || !Array.isArray(row.stars)) return;
-            const sig = getRowSignature(row);
-            if (state.savedRows.some(r => r.sig === sig)) {
-                showToast('Raden finns redan i dina sparade rader ⭐');
-                return;
-            }
-
-            const now = new Date();
-            const savedAt = now.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }) + ' ' +
-                            now.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
-
-            state.savedRows.unshift({
-                id: `fav_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                sig,
-                main: [...row.main],
-                stars: [...row.stars],
-                origin: originLabel,
-                savedAt
-            });
-
-            persistSavedFavoriteRows();
-            triggerHaptic(14);
-            renderSavedRows();
-            syncSaveButtonsState();
-            showToast('⭐ Raden sparades i dina favoriter!');
-        }
-
-        function syncSaveButtonsState() {
-            const savedSigs = new Set(state.savedRows.map(r => r.sig));
-            document.querySelectorAll('[data-save-sig]').forEach(btn => {
-                const isSaved = savedSigs.has(btn.dataset.saveSig);
-                btn.textContent = isSaved ? '✓ Sparad' : '⭐ Spara';
-                if (isSaved) {
-                    btn.style.background = 'rgba(16,185,129,0.16)';
-                    btn.style.borderColor = 'rgba(16,185,129,0.45)';
-                    btn.style.color = '#6ee7b7';
-                } else {
-                    btn.style.background = '';
-                    btn.style.borderColor = '';
-                    btn.style.color = 'var(--amber)';
-                }
-            });
-        }
-
-        function syncPlayButtonsState() {
-            const playedSigs = new Set(state.playedRows.map(r => r.sig));
-            document.querySelectorAll('[data-play-sig]').forEach(btn => {
-                const isPlayed = playedSigs.has(btn.dataset.playSig);
-                btn.textContent = isPlayed ? '🎟️ Spelad' : '🎟️ Spela';
-                if (isPlayed) {
-                    btn.style.background = 'rgba(56,189,248,0.18)';
-                    btn.style.borderColor = 'rgba(56,189,248,0.45)';
-                    btn.style.color = '#7dd3fc';
-                } else {
-                    btn.style.background = '';
-                    btn.style.borderColor = '';
-                    btn.style.color = 'var(--sky)';
-                }
-            });
-        }
-
-        function playRowObject(row, originLabel = 'Spelad') {
-            if (!row || !Array.isArray(row.main) || !Array.isArray(row.stars)) return;
-            const sig = getRowSignature(row);
-            const now = new Date();
-            const playedAt = now.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' +
-                             now.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
-
-            state.playedRows.unshift({
-                id: `play_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                sig,
-                main: [...row.main],
-                stars: [...row.stars],
-                origin: originLabel,
-                playedAt
-            });
-
-            persistPlayedRows();
-            triggerHaptic(14);
-            renderPlayedRows();
-            syncPlayButtonsState();
-            showToast('🎟️ Raden sparades under Spelade rader!');
-        }
-
-        function playGeneratedRow(idx) {
-            const row = state.generatedRows[idx];
-            if (row) playRowObject(row, 'Slump');
-        }
-
-        function playSavedRow(idx) {
-            const row = state.savedRows[idx];
-            if (row) playRowObject(row, 'Favorit');
-        }
-
-        function playSystemRow(idx) {
-            const row = state.sysGeneratedRows[idx];
-            if (row) playRowObject(row, 'System');
-        }
-
-        function markAllSavedAsPlayed() {
-            if (!state.savedRows.length) return;
-            const now = new Date();
-            const playedAt = now.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' +
-                             now.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
-
-            const toAdd = state.savedRows.map((row, idx) => ({
-                id: `play_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-                sig: row.sig || getRowSignature(row),
-                main: [...row.main],
-                stars: [...row.stars],
-                origin: 'Favorit',
-                playedAt
-            }));
-
-            state.playedRows = [...toAdd, ...state.playedRows];
-            persistPlayedRows();
-            triggerHaptic(16);
-            renderPlayedRows();
-            syncPlayButtonsState();
-            showToast(`🎟️ Loggade ${toAdd.length} rader som spelade!`);
-        }
-
-        function deletePlayedRow(id) {
-            const before = state.playedRows.length;
-            state.playedRows = state.playedRows.filter(r => r.id !== id);
-            if (state.playedRows.length === before) return;
-
-            persistPlayedRows();
-            triggerHaptic(10);
-            renderPlayedRows();
-            syncPlayButtonsState();
-            showToast('Spelad rad raderades.');
-        }
-
-        function clearAllPlayedRows() {
-            if (!state.playedRows.length) return;
-            state.playedRows = [];
-            persistPlayedRows();
-            triggerHaptic(14);
-            renderPlayedRows();
-            syncPlayButtonsState();
-            showToast('Alla spelade rader har rensats.');
-        }
-
-        function renderPlayedRows() {
-            const container = document.getElementById('played-rows-container');
-            const countEl = document.getElementById('played-rows-count');
-            const clearBtn = document.getElementById('btn-clear-played-rows');
-            if (!container) return;
-
-            if (countEl) countEl.textContent = String(state.playedRows.length);
-            if (clearBtn) clearBtn.style.display = state.playedRows.length > 0 ? '' : 'none';
-
-            if (!state.playedRows.length) {
-                container.innerHTML = `
-                    <div style="text-align:center;padding:16px 12px;border:1px dashed var(--border-subtle);border-radius:14px;color:var(--text-dim);font-size:12.5px;">
-                        Inga spelade rader loggade ännu. Tryck på <strong>🎟️ Spela</strong> på en rad när du har lämnat in den!
+                <div>
+                    <div class="flex items-center justify-between" style="margin-bottom:6px;">
+                        <strong style="font-size:12.5px;">2. .github/workflows/build-apk.yml (Node 24 / v5, manuell start)</strong>
+                        <button type="button" onclick="copyCodeBlock('code-build-yml')" class="btn-ghost">📋 Kopiera</button>
                     </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = state.playedRows.map((row, idx) => {
-                const mainBallsHtml = row.main.map(n => renderBallHtml(n, false)).join('');
-                const starBallsHtml = row.stars.map(s => renderBallHtml(s, true)).join('');
-                return `
-                    <div class="result-row-card" style="border-color:rgba(56,189,248,0.28);background:rgba(15,23,42,0.92);">
-                        <div class="row-card-meta">
-                            <div class="row-index-badge" style="min-width:74px;">
-                                <div style="font-size:11px;font-weight:800;color:#7dd3fc;">#${idx + 1} • ${row.origin || 'Spelad'}</div>
-                                <div style="font-size:10px;color:#64748b;">${row.playedAt || ''}</div>
-                            </div>
-                            <button type="button" onclick="deletePlayedRow('${row.id}')" aria-label="Radera spelad rad" title="Radera spelad rad"
-                                class="btn-ghost row-action-btn m3-press" style="border-color:rgba(244,63,94,0.35);color:#fda4af;">
-                                🗑️ Radera
-                            </button>
-                        </div>
-                        <div class="row-balls-strip">
-                            <div class="row-balls-group">${mainBallsHtml}</div>
-                            <div class="row-stars-group">${starBallsHtml}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function saveGeneratedRow(idx) {
-            const row = state.generatedRows[idx];
-            if (row) saveRowObject(row, 'Slump');
-        }
-
-        function saveSystemRow(idx) {
-            const row = state.sysGeneratedRows[idx];
-            if (row) saveRowObject(row, 'System');
-        }
-
-        function deleteSavedRow(id) {
-            const before = state.savedRows.length;
-            state.savedRows = state.savedRows.filter(r => r.id !== id);
-            if (state.savedRows.length === before) return;
-
-            persistSavedFavoriteRows();
-            triggerHaptic(10);
-            renderSavedRows();
-            syncSaveButtonsState();
-            showToast('Sparad rad raderades.');
-        }
-
-        function clearAllSavedRows() {
-            if (!state.savedRows.length) return;
-            state.savedRows = [];
-            persistSavedFavoriteRows();
-            triggerHaptic(14);
-            renderSavedRows();
-            syncSaveButtonsState();
-            showToast('Alla sparade rader har rensats.');
-        }
-
-        function renderSavedRows() {
-            const container = document.getElementById('saved-rows-container');
-            const countEl = document.getElementById('saved-rows-count');
-            const clearBtn = document.getElementById('btn-clear-saved-rows');
-            const playAllBtn = document.getElementById('btn-play-all-saved');
-            if (!container) return;
-
-            if (countEl) countEl.textContent = String(state.savedRows.length);
-            if (clearBtn) clearBtn.style.display = state.savedRows.length > 0 ? '' : 'none';
-            if (playAllBtn) playAllBtn.style.display = state.savedRows.length > 0 ? '' : 'none';
-
-            if (!state.savedRows.length) {
-                container.innerHTML = `
-                    <div style="text-align:center;padding:16px 12px;border:1px dashed var(--border-subtle);border-radius:14px;color:var(--text-dim);font-size:12.5px;">
-                        Inga sparade rader ännu. Klicka på <strong>⭐ Spara</strong> bredvid en rad du gillar!
-                    </div>
-                `;
-                return;
-            }
-
-            const playedSigs = new Set(state.playedRows.map(r => r.sig));
-
-            container.innerHTML = state.savedRows.map((row, idx) => {
-                const mainBallsHtml = row.main.map(n => renderBallHtml(n, false)).join('');
-                const starBallsHtml = row.stars.map(s => renderBallHtml(s, true)).join('');
-                const sig = row.sig || getRowSignature(row);
-                const isAlreadyPlayed = playedSigs.has(sig);
-                return `
-                    <div class="result-row-card" style="border-color:rgba(245,158,11,0.28);background:rgba(15,23,42,0.92);">
-                        <div class="row-card-meta">
-                            <div class="row-index-badge" style="min-width:64px;">
-                                <div style="font-size:11px;font-weight:800;color:var(--amber-light);">#${idx + 1} • ${row.origin || 'Sparad'}</div>
-                                <div style="font-size:10px;color:#64748b;">${row.savedAt || ''}</div>
-                            </div>
-                            <div class="flex gap-1-5 row-action-btn" style="padding:0;">
-                                <button type="button" data-play-sig="${sig}" onclick="playSavedRow(${idx})" aria-label="Markera som spelad"
-                                    class="btn-secondary row-action-btn m3-press"
-                                    style="${isAlreadyPlayed ? 'background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;' : 'color:var(--sky);'}">
-                                    ${isAlreadyPlayed ? '🎟️ Spelad' : '🎟️ Spela'}
-                                </button>
-                                <button type="button" onclick="deleteSavedRow('${row.id}')" aria-label="Radera sparad rad" title="Radera rad"
-                                    class="btn-ghost row-action-btn m3-press" style="border-color:rgba(244,63,94,0.35);color:#fda4af;">
-                                    🗑️ Radera
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row-balls-strip">
-                            <div class="row-balls-group">${mainBallsHtml}</div>
-                            <div class="row-stars-group">${starBallsHtml}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function copyRowsToClipboard(rows, title) {
-            if (!rows || rows.length === 0) {
-                showToast('Inga rader att kopiera ännu.');
-                return;
-            }
-            const lines = rows.map((r, i) => `Rad ${i + 1}: ${r.main.join(', ')}  +  Stjärnor: ${r.stars.join(', ')}`);
-            copyTextFallback(`${title}\n${lines.join('\n')}`, `Kopierade ${rows.length} rader!`);
-        }
-
-        /* =========================================================
-           5. LÅSTA NUMMER
-           ========================================================= */
-        function renderLockGrids() {
-            const mainGrid = document.getElementById('lock-grid-main');
-            const starGrid = document.getElementById('lock-grid-star');
-            const summary = document.getElementById('lock-summary-text');
-            if (!mainGrid || !starGrid) return;
-
-            if (summary) {
-                summary.textContent = `${state.lockedMain.size} huvud • ${state.lockedStar.size} stjärnor`;
-            }
-
-            let mHtml = '';
-            for (let n = 1; n <= 50; n++) {
-                const locked = state.lockedMain.has(n);
-                const f = state.mainFreq[n];
-                const heatClass = getFreqHeatClass(f, false);
-                mHtml += `<button type="button" onclick="toggleLockMain(${n})" class="grid-num-btn m3-press ${locked ? 'is-locked-main' : ''}">
-                    <span>${n}</span><small class="${heatClass}">${f}x</small>
-                </button>`;
-            }
-            mainGrid.innerHTML = mHtml;
-
-            let sHtml = '';
-            for (let s = 1; s <= 12; s++) {
-                const locked = state.lockedStar.has(s);
-                const f = state.starFreq[s];
-                const heatClass = getFreqHeatClass(f, true);
-                sHtml += `<button type="button" onclick="toggleLockStar(${s})" class="grid-num-btn m3-press ${locked ? 'is-locked-star' : ''}">
-                    <span>${s}</span><small class="${heatClass}">${f}x</small>
-                </button>`;
-            }
-            starGrid.innerHTML = sHtml;
-        }
-
-        function toggleLockMain(n) {
-            if (state.lockedMain.has(n)) {
-                state.lockedMain.delete(n);
-            } else {
-                if (state.lockedMain.size >= 5) {
-                    showToast('Max 5 låsta huvudnummer!');
-                    return;
-                }
-                state.lockedMain.add(n);
-            }
-            saveLocalPrefs();
-            renderLockGrids();
-            generateRows();
-        }
-
-        function toggleLockStar(s) {
-            if (state.lockedStar.has(s)) {
-                state.lockedStar.delete(s);
-            } else {
-                if (state.lockedStar.size >= 2) {
-                    showToast('Max 2 låsta stjärnnummer!');
-                    return;
-                }
-                state.lockedStar.add(s);
-            }
-            saveLocalPrefs();
-            renderLockGrids();
-            generateRows();
-        }
-
-        function clearLocks() {
-            state.lockedMain.clear();
-            state.lockedStar.clear();
-            saveLocalPrefs();
-            renderLockGrids();
-            generateRows();
-            showToast('Alla lås rensade.');
-        }
-
-        /* =========================================================
-           6. SYSTEMSPEL & REDUCERING
-           ========================================================= */
-        function nCr(n, r) {
-            if (r < 0 || r > n) return 0;
-            if (r === 0 || r === n) return 1;
-            let res = 1;
-            for (let i = 1; i <= r; i++) {
-                res = (res * (n - i + 1)) / i;
-            }
-            return Math.round(res);
-        }
-
-        function updateSystemSummary() {
-            const sumEl = document.getElementById('sys-pool-summary');
-            const combEl = document.getElementById('sys-full-combos');
-            const mCount = state.sysPoolMain.size;
-            const sCount = state.sysPoolStar.size;
-            const bankCount = state.sysBankMain.size;
-
-            if (sumEl) {
-                sumEl.textContent = `${mCount} huvud (${bankCount} nyckel) • ${sCount} stjärnor`;
-            }
-            if (combEl) {
-                const remM = mCount - bankCount;
-                const needM = 5 - bankCount;
-                const combos = (mCount >= 5 && sCount >= 2 && needM >= 0)
-                    ? nCr(remM, needM) * nCr(sCount, 2)
-                    : 0;
-                combEl.textContent = `Fullt system: ${combos.toLocaleString('sv-SE')} rader`;
-            }
-        }
-
-        function renderSystemGrids() {
-            const mGrid = document.getElementById('sys-grid-main');
-            const sGrid = document.getElementById('sys-grid-star');
-            if (!mGrid || !sGrid) return;
-
-            let mHtml = '';
-            for (let n = 1; n <= 50; n++) {
-                const isBank = state.sysBankMain.has(n);
-                const isPool = state.sysPoolMain.has(n);
-                const f = state.mainFreq[n];
-                const heatClass = getFreqHeatClass(f, false);
-                const cls = isBank ? 'is-sys-bank-main' : (isPool ? 'is-sys-pool-main' : '');
-                mHtml += `<button type="button" onclick="cycleSystemMain(${n})" class="grid-num-btn m3-press ${cls}">
-                    <span>${n}</span><small class="${heatClass}">${isBank ? '★ Nyckel' : f + 'x'}</small>
-                </button>`;
-            }
-            mGrid.innerHTML = mHtml;
-
-            let sHtml = '';
-            for (let s = 1; s <= 12; s++) {
-                const isPool = state.sysPoolStar.has(s);
-                const f = state.starFreq[s];
-                const heatClass = getFreqHeatClass(f, true);
-                sHtml += `<button type="button" onclick="toggleSystemStar(${s})" class="grid-num-btn m3-press ${isPool ? 'is-sys-pool-star' : ''}">
-                    <span>${s}</span><small class="${heatClass}">${f}x</small>
-                </button>`;
-            }
-            sGrid.innerHTML = sHtml;
-            updateSystemSummary();
-        }
-
-        function cycleSystemMain(n) {
-            if (!state.sysPoolMain.has(n)) {
-                state.sysPoolMain.add(n);
-            } else if (!state.sysBankMain.has(n)) {
-                if (state.sysBankMain.size >= 4) {
-                    state.sysPoolMain.delete(n);
-                } else {
-                    state.sysBankMain.add(n);
-                }
-            } else {
-                state.sysBankMain.delete(n);
-                state.sysPoolMain.delete(n);
-            }
-            renderSystemGrids();
-        }
-
-        function toggleSystemStar(s) {
-            if (state.sysPoolStar.has(s)) {
-                state.sysPoolStar.delete(s);
-            } else {
-                state.sysPoolStar.add(s);
-            }
-            renderSystemGrids();
-        }
-
-        function autoPickHotSystem() {
-            const topMain = Object.entries(state.mainFreq)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 8)
-                .map(([n]) => Number(n));
-            const topStars = Object.entries(state.starFreq)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 3)
-                .map(([s]) => Number(s));
-
-            state.sysPoolMain = new Set(topMain);
-            state.sysBankMain = new Set([topMain[0]]);
-            state.sysPoolStar = new Set(topStars);
-            renderSystemGrids();
-            buildSystemRows(false);
-        }
-
-        function combinations(arr, k) {
-            if (k === 0) return [[]];
-            if (arr.length < k) return [];
-            const [first, ...rest] = arr;
-            const withFirst = combinations(rest, k - 1).map(c => [first, ...c]);
-            const withoutFirst = combinations(rest, k);
-            return [...withFirst, ...withoutFirst];
-        }
-
-        function buildSystemRows(fullSystem) {
-            const poolM = [...state.sysPoolMain].sort((a, b) => a - b);
-            const bankM = [...state.sysBankMain].sort((a, b) => a - b);
-            const poolS = [...state.sysPoolStar].sort((a, b) => a - b);
-
-            if (poolM.length < 5 || poolS.length < 2) {
-                showToast('Välj minst 5 huvudnummer och 2 stjärnnummer!');
-                return;
-            }
-
-            const flexM = poolM.filter(n => !state.sysBankMain.has(n));
-            const needM = 5 - bankM.length;
-            const mainCombos = combinations(flexM, needM).map(c => [...bankM, ...c].sort((a, b) => a - b));
-            const starCombos = combinations(poolS, 2).map(c => c.sort((a, b) => a - b));
-
-            let allRows = [];
-            for (const m of mainCombos) {
-                for (const s of starCombos) {
-                    allRows.push({ main: m, stars: s });
-                    if (allRows.length >= 2500) break;
-                }
-                if (allRows.length >= 2500) break;
-            }
-
-            if (!fullSystem) {
-                const maxRows = Math.max(1, Math.min(250, Number(document.getElementById('sys-target-rows')?.value || 12)));
-                if (allRows.length > maxRows) {
-                    const step = allRows.length / maxRows;
-                    const reduced = [];
-                    for (let i = 0; i < maxRows; i++) {
-                        reduced.push(allRows[Math.floor(i * step)]);
-                    }
-                    allRows = reduced;
-                }
-            } else if (allRows.length > 250) {
-                allRows = allRows.slice(0, 250);
-                showToast('Visar de första 250 systemraderna.');
-            }
-
-            state.sysGeneratedRows = allRows;
-            renderSystemResults();
-            triggerHaptic(14);
-        }
-
-        function renderSystemResults() {
-            const container = document.getElementById('sys-rows-container');
-            const countEl = document.getElementById('sys-result-count');
-            if (!container) return;
-
-            if (countEl) countEl.textContent = String(state.sysGeneratedRows.length);
-
-            const savedSigs = new Set(state.savedRows.map(r => r.sig));
-            const playedSigs = new Set(state.playedRows.map(r => r.sig));
-
-            container.innerHTML = state.sysGeneratedRows.map((row, idx) => {
-                const mainHtml = row.main.map(n => renderBallHtml(n, false)).join('');
-                const starHtml = row.stars.map(s => renderBallHtml(s, true)).join('');
-                const sig = getRowSignature(row);
-                const isAlreadySaved = savedSigs.has(sig);
-                const isAlreadyPlayed = playedSigs.has(sig);
-                return `
-                    <div class="result-row-card">
-                        <div class="row-card-meta">
-                            <span class="row-index-badge" style="font-size:11px;font-weight:800;color:#64748b;min-width:24px;">Rad #${idx + 1}</span>
-                            <div class="flex gap-1-5 row-action-btn" style="padding:0;">
-                                <button type="button" data-save-sig="${sig}" onclick="saveSystemRow(${idx})" aria-label="Spara systemrad"
-                                    class="btn-secondary row-action-btn m3-press"
-                                    style="${isAlreadySaved ? 'background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7;' : 'color:var(--amber);'}">
-                                    ${isAlreadySaved ? '✓ Sparad' : '⭐ Spara'}
-                                </button>
-                                <button type="button" data-play-sig="${sig}" onclick="playSystemRow(${idx})" aria-label="Markera systemrad som spelad"
-                                    class="btn-secondary row-action-btn m3-press"
-                                    style="${isAlreadyPlayed ? 'background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;' : 'color:var(--sky);'}">
-                                    ${isAlreadyPlayed ? '🎟️ Spelad' : '🎟️ Spela'}
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row-balls-strip">
-                            <div class="row-balls-group">${mainHtml}</div>
-                            <div class="row-stars-group">${starHtml}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function exportSystemFile(ext) {
-            if (state.sysGeneratedRows.length === 0) {
-                showToast('Skapa systemrader först.');
-                return;
-            }
-            if (ext === 'csv') {
-                const csv = ['Rad;N1;N2;N3;N4;N5;S1;S2', ...state.sysGeneratedRows.map((r, i) =>
-                    `${i + 1};${r.main.join(';')};${r.stars.join(';')}`
-                )].join('\n');
-                downloadFile('eurojackpot-system.csv', csv, 'text/csv;charset=utf-8');
-            } else {
-                const txt = state.sysGeneratedRows.map((r, i) =>
-                    `Rad ${i + 1}: ${r.main.join(', ')} + ${r.stars.join(', ')}`
-                ).join('\n');
-                downloadFile('eurojackpot-system.txt', txt, 'text/plain;charset=utf-8');
-            }
-        }
-
-        /* =========================================================
-           7. STATISTIK, GITHUB STATS.JSON & MANUELL IMPORT
-           ========================================================= */
-        function updateStatsStatusUi() {
-            const textEl = document.getElementById('stats-last-updated-text');
-            const badgeEl = document.getElementById('header-stats-badge');
-            const pillEl = document.getElementById('stats-sync-pill');
-
-            let dateLabel = '';
-            if (state.statsUpdatedAt) {
-                try {
-                    const d = new Date(state.statsUpdatedAt);
-                    dateLabel = ` (${d.toLocaleDateString('sv-SE')})`;
-                } catch (_) {}
-            }
-
-            if (textEl) textEl.textContent = `Källa: ${state.statsSource}${dateLabel}`;
-            if (badgeEl && dateLabel) badgeEl.textContent = `Statistik synkad${dateLabel}`;
-            if (pillEl) pillEl.textContent = dateLabel ? `● Synkad${dateLabel}` : '● Redo';
-        }
-
-        async function syncStatsFromGitHub(manualClick = false) {
-            const btn = document.getElementById('btn-sync-stats');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<span>⏳ Hämtar stats.json...</span>';
-            }
-
-            // Bygg lista med endpoints beroende på miljö (undvik relativa anrop i about:srcdoc/file:)
-            const endpoints = [];
-            const isWebOrigin = (location.protocol === 'http:' || location.protocol === 'https:') &&
-                                !location.hostname.includes('usercontent') &&
-                                location.hostname !== 'localhost';
-
-            if (isWebOrigin) {
-                endpoints.push(`./stats.json?t=${Date.now()}`);
-            }
-            endpoints.push(`${GITHUB_RAW_STATS_URL}?t=${Date.now()}`);
-
-            let updated = false;
-
-            for (const url of endpoints) {
-                try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 7000);
-                    const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-                    clearTimeout(timer);
-
-                    if (!res.ok) continue;
-                    const data = await res.json();
-
-                    if (data && data.mainFreq && data.starFreq && Object.keys(data.mainFreq).length >= 45) {
-                        state.mainFreq = { ...DEFAULT_MAIN_FREQ, ...data.mainFreq };
-                        state.starFreq = { ...DEFAULT_STAR_FREQ, ...data.starFreq };
-                        recomputeFreqBounds();
-                        state.statsSource = data.via || 'GitHub stats.json';
-                        state.statsUpdatedAt = data.updatedAt || new Date().toISOString();
-
-                        try {
-                            localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify({
-                                mainFreq: state.mainFreq,
-                                starFreq: state.starFreq,
-                                source: state.statsSource,
-                                updatedAt: state.statsUpdatedAt,
-                                cachedAt: Date.now()
-                            }));
-                        } catch (_) {}
-
-                        updated = true;
-                        break;
-                    }
-                } catch (_) {}
-            }
-
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = '<span>🔄 Uppdatera statistik</span>';
-            }
-
-            if (updated) {
-                updateStatsStatusUi();
-                renderLockGrids();
-                generateRows();
-                if (state.statsRendered) renderStatsTables();
-                if (manualClick) showToast('✅ Statistik uppdaterad från GitHub!');
-            } else if (manualClick) {
-                showToast('Kunde inte nå GitHub just nu – använder sparad statistik.');
-            }
-        }
-
-        function renderStatsTables() {
-            const mainList = document.getElementById('stats-list-main');
-            const starList = document.getElementById('stats-list-star');
-            if (!mainList || !starList) return;
-
-            const maxM = Math.max(...Object.values(state.mainFreq));
-            const minM = Math.min(...Object.values(state.mainFreq));
-            let mHtml = '';
-            for (let n = 1; n <= 50; n++) {
-                const f = state.mainFreq[n];
-                const pct = Math.max(12, Math.round(((f - minM * 0.85) / Math.max(1, maxM - minM * 0.85)) * 100));
-                const heatClass = getFreqHeatClass(f, false);
-                mHtml += `
-                    <div style="display:flex;align-items:center;gap:10px;background:rgba(2,6,23,0.55);padding:7px 10px;border-radius:11px;border:1px solid var(--border-subtle);">
-                        <span class="ball-circle ball-main" style="width:28px;height:28px;font-size:12px;">${n}</span>
-                        <div style="flex:1;min-width:0;">
-                            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);">
-                                <span>Nummer ${n}</span>
-                                <span class="${heatClass}" style="font-weight:800;">${f} ggr</span>
-                            </div>
-                            <div class="stat-bar-bg"><div class="stat-bar-fill-main" style="width:${pct}%;"></div></div>
-                        </div>
-                        <input type="number" class="stat-input ${heatClass}" value="${f}" min="1" max="999" aria-label="Frekvens nummer ${n}" onchange="updateSingleFreq(false, ${n}, this.value)">
-                    </div>
-                `;
-            }
-            mainList.innerHTML = mHtml;
-
-            const maxS = Math.max(...Object.values(state.starFreq));
-            const minS = Math.min(...Object.values(state.starFreq));
-            let sHtml = '';
-            for (let s = 1; s <= 12; s++) {
-                const f = state.starFreq[s];
-                const pct = Math.max(12, Math.round(((f - minS * 0.85) / Math.max(1, maxS - minS * 0.85)) * 100));
-                const heatClass = getFreqHeatClass(f, true);
-                sHtml += `
-                    <div style="display:flex;align-items:center;gap:10px;background:rgba(2,6,23,0.55);padding:7px 10px;border-radius:11px;border:1px solid var(--border-subtle);">
-                        <span class="ball-circle ball-star" style="width:28px;height:28px;font-size:12px;">${s}</span>
-                        <div style="flex:1;min-width:0;">
-                            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);">
-                                <span>Stjärna ${s}</span>
-                                <span class="${heatClass}" style="font-weight:800;">${f} ggr</span>
-                            </div>
-                            <div class="stat-bar-bg"><div class="stat-bar-fill-star" style="width:${pct}%;"></div></div>
-                        </div>
-                        <input type="number" class="stat-input ${heatClass}" value="${f}" min="1" max="999" aria-label="Frekvens stjärna ${s}" onchange="updateSingleFreq(true, ${s}, this.value)">
-                    </div>
-                `;
-            }
-            starList.innerHTML = sHtml;
-        }
-
-        function updateSingleFreq(isStar, num, val) {
-            const parsed = Math.max(1, Math.min(999, Number(val) || 1));
-            if (isStar) {
-                state.starFreq[num] = parsed;
-            } else {
-                state.mainFreq[num] = parsed;
-            }
-            recomputeFreqBounds();
-            state.statsSource = 'Manuellt justerad';
-            updateStatsStatusUi();
-            renderLockGrids();
-            generateRows();
-        }
-
-        function togglePasteImportBox() {
-            const box = document.getElementById('paste-import-box');
-            if (box) box.classList.toggle('hidden');
-        }
-
-        function parsePastedStats() {
-            const raw = document.getElementById('paste-stats-textarea')?.value || '';
-            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            let mode = 'main';
-            let updatedCount = 0;
-
-            for (const line of lines) {
-                if (/stjärn|euro/i.test(line)) mode = 'star';
-                const m = line.match(/^(\d{1,2})\s+[\t| ]*\s*(\d{2,4})\b/);
-                if (m) {
-                    const n = Number(m[1]);
-                    const f = Number(m[2]);
-                    if (mode === 'main' && n >= 1 && n <= 50) {
-                        state.mainFreq[n] = f;
-                        updatedCount++;
-                    } else if (mode === 'star' && n >= 1 && n <= 12) {
-                        state.starFreq[n] = f;
-                        updatedCount++;
-                    }
-                }
-            }
-
-            if (updatedCount > 0) {
-                recomputeFreqBounds();
-                state.statsSource = 'Manuellt inklistrad tabell';
-                state.statsUpdatedAt = new Date().toISOString();
-                updateStatsStatusUi();
-                renderStatsTables();
-                renderLockGrids();
-                generateRows();
-                togglePasteImportBox();
-                showToast(`✅ Läste in ${updatedCount} frekvensvärden!`);
-            } else {
-                showToast('Hittade inga nummerpar (t.ex. "20 108") i texten.');
-            }
-        }
-
-        function resetDefaultStats() {
-            state.mainFreq = { ...DEFAULT_MAIN_FREQ };
-            state.starFreq = { ...DEFAULT_STAR_FREQ };
-            recomputeFreqBounds();
-            state.statsSource = 'Inbyggd grundstatistik';
-            state.statsUpdatedAt = null;
-            try { localStorage.removeItem(STORAGE_KEYS.STATS); } catch (_) {}
-            updateStatsStatusUi();
-            renderStatsTables();
-            renderLockGrids();
-            generateRows();
-            showToast('Återställde grundstatistiken.');
-        }
-
-        /* =========================================================
-           8. ANDROID APK MALLAR (NODE 24 / ACTIONS V5)
-           ========================================================= */
-        function getPackageJsonContent() {
-            return JSON.stringify({
-                name: 'eurojackpot-generator',
-                version: '4.2.0',
-                private: true,
-                dependencies: {
-                    '@capacitor/android': '^6.1.2',
-                    '@capacitor/cli': '^6.1.2',
-                    '@capacitor/core': '^6.1.2'
-                }
-            }, null, 2);
-        }
-
-        function getBuildApkYamlContent() {
-            return `name: Build Android APK
+                    <pre class="code-box" id="code-build-yml">name: Build Android APK
 
 on:
   workflow_dispatch:
@@ -2351,20 +961,18 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           [ -f stats.json ] && cp stats.json www/stats.json || true
-          [ -f manifest.json ] && cp manifest.json www/manifest.json || true
-          [ -f sw.js ] && cp sw.js www/sw.js || true
 
-      - name: Initiera Capacitor & lägg till Android
+      - name: Initiera Capacitor &amp; lägg till Android
         run: |
           npm install
           npx cap init "Eurojackpot" "se.eurojackpot.generator" --web-dir www
           npx cap add android
           npx cap sync android
 
-      - name: Uppdatera versionskod & nätverksbehörighet
+      - name: Uppdatera versionskod
         run: |
-          sed -i "s/versionCode 1/versionCode \${{ github.run_number }}/g" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "4.2.\${{ github.run_number }}"/g' android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "4.5.${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
@@ -2376,55 +984,1118 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: eurojackpot-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk`;
+          path: android/app/build/outputs/apk/debug/app-debug.apk</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobilmeny">
+        <button type="button" data-tab="generator" class="bottom-nav-btn is-active">
+            <span class="nav-icon">🎲</span>
+            <span>Slumpa</span>
+        </button>
+        <button type="button" data-tab="system" class="bottom-nav-btn">
+            <span class="nav-icon">🧩</span>
+            <span>System</span>
+        </button>
+        <button type="button" data-tab="stats" class="bottom-nav-btn">
+            <span class="nav-icon">📊</span>
+            <span>Statistik</span>
+        </button>
+        <button type="button" data-tab="apk" class="bottom-nav-btn">
+            <span class="nav-icon">📱</span>
+            <span>APK</span>
+        </button>
+    </nav>
+
+    <div id="toast-banner" class="toast-banner hidden"></div>
+
+    <footer class="app-footer">
+        Eurojackpot Generator <strong style="color:var(--amber);">v4.5</strong> • Optimerad Offline-först Android APK &amp; Webb
+    </footer>
+
+    <script>
+        const GITHUB_STATS_RAW_URL = 'https://raw.githubusercontent.com/kentash1/EuroJackpotGenerator/main/stats.json';
+
+        const DEFAULT_MAIN_FREQ = {
+            1: 95, 2: 92, 3: 101, 4: 94, 5: 90, 6: 104, 7: 107, 8: 98, 9: 103, 10: 99,
+            11: 106, 12: 96, 13: 102, 14: 105, 15: 93, 16: 108, 17: 101, 18: 99, 19: 104, 20: 114,
+            21: 97, 22: 103, 23: 95, 24: 91, 25: 98, 26: 94, 27: 96, 28: 92, 29: 105, 30: 97,
+            31: 93, 32: 101, 33: 100, 34: 111, 35: 109, 36: 88, 37: 95, 38: 96, 39: 102, 40: 106,
+            41: 94, 42: 98, 43: 91, 44: 99, 45: 103, 46: 97, 47: 95, 48: 85, 49: 110, 50: 92
+        };
+
+        const DEFAULT_STAR_FREQ = {
+            1: 175, 2: 162, 3: 188, 4: 168, 5: 184, 6: 171,
+            7: 159, 8: 179, 9: 174, 10: 166, 11: 128, 12: 124
+        };
+
+        const STORAGE_KEYS = {
+            STATS: 'ej_stats_cache_v3',
+            SAVED_ROWS: 'ej_saved_rows_v1',
+            PLAYED_ROWS: 'ej_played_rows_v1'
+        };
+        const STATS_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+        const state = {
+            activeTab: 'generator',
+            mode: 'weighted',
+            rowCount: 1,
+            filters: { oddEven: true, sumRange: true },
+            lockedMain: new Set(),
+            lockedStar: new Set(),
+            generatedRows: [],
+            savedRows: [],
+            playedRows: [],
+            sysMain: new Set(),
+            sysStar: new Set(),
+            sysMaxRows: 0,
+            systemRows: [],
+            mainFreq: { ...DEFAULT_MAIN_FREQ },
+            starFreq: { ...DEFAULT_STAR_FREQ },
+            statsUpdatedAt: null,
+            statsFetchedAt: 0,
+            statsSource: 'Inbyggd historisk bas',
+            statsSortByFreq: false,
+            freqBounds: { mainMin: 85, mainMax: 114, starMin: 124, starMax: 188 }
+        };
+
+        function recomputeFreqBounds() {
+            const mVals = Object.values(state.mainFreq);
+            const sVals = Object.values(state.starFreq);
+            state.freqBounds = {
+                mainMin: Math.min(...mVals),
+                mainMax: Math.max(...mVals),
+                starMin: Math.min(...sVals),
+                starMax: Math.max(...sVals)
+            };
         }
 
-        /* =========================================================
-           9. UPPSTART (0 MS RENDERING + ICKE-BLOCKERANDE SYNK)
-           ========================================================= */
+        function getHeatClass(freq, isStar) {
+            const min = isStar ? state.freqBounds.starMin : state.freqBounds.mainMin;
+            const max = isStar ? state.freqBounds.starMax : state.freqBounds.mainMax;
+            const span = Math.max(1, max - min);
+            const ratio = (freq - min) / span;
+            if (ratio >= 0.72) return 'heat-hot';
+            if (ratio >= 0.48) return 'heat-warm';
+            if (ratio >= 0.25) return 'heat-normal';
+            return 'heat-cold';
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast-banner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function rowSignature(row) {
+            return `${row.main.join('-')}|${row.star.join('-')}`;
+        }
+
+        function isRowSaved(row) {
+            const sig = rowSignature(row);
+            return state.savedRows.some(r => rowSignature(r) === sig);
+        }
+
+        function isRowPlayed(row) {
+            const sig = rowSignature(row);
+            return state.playedRows.some(r => rowSignature(r) === sig);
+        }
+
+        function persistSavedRows() {
+            try { localStorage.setItem(STORAGE_KEYS.SAVED_ROWS, JSON.stringify(state.savedRows)); } catch (_) {}
+        }
+
+        function persistPlayedRows() {
+            try { localStorage.setItem(STORAGE_KEYS.PLAYED_ROWS, JSON.stringify(state.playedRows)); } catch (_) {}
+        }
+
+        function loadLocalCache() {
+            try {
+                const rawStats = localStorage.getItem(STORAGE_KEYS.STATS);
+                if (rawStats) {
+                    const parsed = JSON.parse(rawStats);
+                    if (parsed && parsed.mainFreq && parsed.starFreq) {
+                        state.mainFreq = { ...DEFAULT_MAIN_FREQ, ...parsed.mainFreq };
+                        state.starFreq = { ...DEFAULT_STAR_FREQ, ...parsed.starFreq };
+                        state.statsUpdatedAt = parsed.updatedAt || null;
+                        state.statsFetchedAt = Number(parsed.fetchedAt || 0);
+                        state.statsSource = parsed.source || 'GitHub stats.json (cachad)';
+                    }
+                }
+            } catch (_) {}
+
+            try {
+                const rawSaved = localStorage.getItem(STORAGE_KEYS.SAVED_ROWS);
+                if (rawSaved) {
+                    const arr = JSON.parse(rawSaved);
+                    if (Array.isArray(arr)) {
+                        state.savedRows = arr.filter(r => r && Array.isArray(r.main) && Array.isArray(r.star));
+                    }
+                }
+            } catch (_) {}
+
+            try {
+                const rawPlayed = localStorage.getItem(STORAGE_KEYS.PLAYED_ROWS);
+                if (rawPlayed) {
+                    const arr = JSON.parse(rawPlayed);
+                    if (Array.isArray(arr)) {
+                        state.playedRows = arr.filter(r => r && Array.isArray(r.main) && Array.isArray(r.star));
+                    }
+                }
+            } catch (_) {}
+
+            recomputeFreqBounds();
+        }
+
+        function updateStatsStatusUI() {
+            const label = document.getElementById('stats-source-label');
+            const meta = document.getElementById('stats-meta-text');
+            let dateText = '';
+            if (state.statsUpdatedAt) {
+                try {
+                    const d = new Date(state.statsUpdatedAt);
+                    dateText = ` • Uppdaterad ${d.toLocaleDateString('sv-SE')}`;
+                } catch (_) {}
+            }
+            if (label) label.textContent = `${state.statsSource}${dateText}`;
+            if (meta) meta.textContent = `Källa: ${state.statsSource}${dateText}`;
+        }
+
+        async function syncLiveStats(manual = false) {
+            const isSandbox = location.protocol === 'about:' || location.protocol === 'blob:';
+            if (!manual && isSandbox) return;
+            if (!manual && state.statsFetchedAt && (Date.now() - state.statsFetchedAt) < STATS_CACHE_TTL_MS) return;
+
+            const btn = document.getElementById('btn-sync-stats');
+            if (btn) btn.textContent = '⏳ Hämtar...';
+
+            const candidates = [];
+            if (location.protocol === 'http:' || location.protocol === 'https:') {
+                candidates.push('./stats.json');
+            }
+            candidates.push(`${GITHUB_STATS_RAW_URL}?t=${Date.now()}`);
+
+            let loaded = false;
+            for (const url of candidates) {
+                try {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 7000);
+                    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+                    clearTimeout(timer);
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    if (data && data.mainFreq && Object.keys(data.mainFreq).length >= 45) {
+                        state.mainFreq = { ...DEFAULT_MAIN_FREQ, ...data.mainFreq };
+                        state.starFreq = { ...DEFAULT_STAR_FREQ, ...(data.starFreq || {}) };
+                        state.statsUpdatedAt = data.updatedAt || new Date().toISOString();
+                        state.statsFetchedAt = Date.now();
+                        state.statsSource = 'GitHub Actions (stats.json)';
+                        recomputeFreqBounds();
+                        try {
+                            localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify({
+                                mainFreq: state.mainFreq,
+                                starFreq: state.starFreq,
+                                updatedAt: state.statsUpdatedAt,
+                                fetchedAt: state.statsFetchedAt,
+                                source: state.statsSource
+                            }));
+                        } catch (_) {}
+                        loaded = true;
+                        break;
+                    }
+                } catch (_) {}
+            }
+
+            if (btn) btn.textContent = '🔄 Uppdatera statistik';
+            updateStatsStatusUI();
+            if (loaded) {
+                renderLockGrids();
+                renderSystemGrids();
+                renderGeneratedRows();
+                renderSavedRows();
+                renderPlayedRows();
+                if (state.activeTab === 'stats') renderStatsTab();
+                if (manual) showToast('✅ Senaste statistik inläst från GitHub!');
+            } else if (manual) {
+                showToast('⚠️ Kunde inte nå GitHub just nu – använder lokal statistik.');
+            }
+        }
+
+        function resetStatsToDefault() {
+            state.mainFreq = { ...DEFAULT_MAIN_FREQ };
+            state.starFreq = { ...DEFAULT_STAR_FREQ };
+            state.statsUpdatedAt = null;
+            state.statsFetchedAt = 0;
+            state.statsSource = 'Inbyggd historisk bas';
+            recomputeFreqBounds();
+            try { localStorage.removeItem(STORAGE_KEYS.STATS); } catch (_) {}
+            updateStatsStatusUI();
+            renderLockGrids();
+            renderSystemGrids();
+            renderGeneratedRows();
+            renderSavedRows();
+            renderPlayedRows();
+            if (state.activeTab === 'stats') renderStatsTab();
+            showToast('Återställde till inbyggd historisk statistik.');
+        }
+
+        function toggleRowPlayed(row) {
+            if (!row) return;
+            const sig = rowSignature(row);
+            const existingIdx = state.playedRows.findIndex(r => rowSignature(r) === sig);
+            if (existingIdx >= 0) {
+                state.playedRows.splice(existingIdx, 1);
+                showToast('Rad borttagen från Spelade rader.');
+            } else {
+                state.playedRows.unshift({ main: [...row.main], star: [...row.star], playedAt: new Date().toISOString() });
+                showToast('🎟️ Rad loggad under Spelade rader!');
+            }
+            persistPlayedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+            renderSystemRows();
+            renderPlayedRows();
+        }
+
+        function markGeneratedRowPlayed(idx) {
+            toggleRowPlayed(state.generatedRows[idx]);
+        }
+
+        function weightedSampleWithoutReplacement(pool, count, freqMap, mode, isStar) {
+            const min = isStar ? state.freqBounds.starMin : state.freqBounds.mainMin;
+            const max = isStar ? state.freqBounds.starMax : state.freqBounds.mainMax;
+            const span = Math.max(1, max - min);
+
+            const items = pool.map(num => {
+                const f = freqMap[num] || min;
+                const norm = (f - min) / span; // 0..1
+                let weight = 1;
+                if (mode === 'weighted') weight = 0.4 + Math.pow(norm, 1.4) * 2.4;
+                else if (mode === 'cold') weight = 0.4 + Math.pow(1 - norm, 1.4) * 2.4;
+                else if (mode === 'balanced') weight = 0.75 + (1 - Math.abs(norm - 0.5)) * 1.1;
+                return { num, weight };
+            });
+
+            const picked = [];
+            while (picked.length < count && items.length > 0) {
+                const totalW = items.reduce((acc, it) => acc + it.weight, 0);
+                let r = Math.random() * totalW;
+                let idx = 0;
+                for (let i = 0; i < items.length; i++) {
+                    r -= items[i].weight;
+                    if (r <= 0) { idx = i; break; }
+                }
+                picked.push(items[idx].num);
+                items.splice(idx, 1);
+            }
+            return picked.sort((a, b) => a - b);
+        }
+
+        function passesFilters(main) {
+            if (state.filters.oddEven) {
+                const odds = main.filter(n => n % 2 === 1).length;
+                if (odds < 1 || odds > 4) return false;
+            }
+            if (state.filters.sumRange) {
+                const sum = main.reduce((a, b) => a + b, 0);
+                if (sum < 95 || sum > 165) return false;
+            }
+            return true;
+        }
+
+        function generateRows() {
+            const rows = [];
+            const seen = new Set();
+            const lockedM = [...state.lockedMain].sort((a, b) => a - b);
+            const lockedS = [...state.lockedStar].sort((a, b) => a - b);
+
+            const mainPool = [];
+            for (let n = 1; n <= 50; n++) if (!state.lockedMain.has(n)) mainPool.push(n);
+
+            const starPool = [];
+            for (let s = 1; s <= 12; s++) if (!state.lockedStar.has(s)) starPool.push(s);
+
+            let guard = 0;
+            const maxGuard = state.rowCount * 25;
+            while (rows.length < state.rowCount && guard < maxGuard) {
+                guard++;
+                let bestMain = null;
+                for (let attempt = 0; attempt < 25; attempt++) {
+                    const extraM = weightedSampleWithoutReplacement(mainPool, 5 - lockedM.length, state.mainFreq, state.mode, false);
+                    const candidate = [...lockedM, ...extraM].sort((a, b) => a - b);
+                    if (passesFilters(candidate) || attempt === 24) {
+                        bestMain = candidate;
+                        break;
+                    }
+                }
+                const extraS = weightedSampleWithoutReplacement(starPool, 2 - lockedS.length, state.starFreq, state.mode, true);
+                const bestStar = [...lockedS, ...extraS].sort((a, b) => a - b);
+                const row = { main: bestMain, star: bestStar };
+                const sig = rowSignature(row);
+                if (!seen.has(sig) || guard > maxGuard - state.rowCount) {
+                    seen.add(sig);
+                    rows.push(row);
+                }
+            }
+
+            state.generatedRows = rows;
+            renderGeneratedRows();
+        }
+
+        function renderRowBallsHTML(row) {
+            const mainHtml = row.main.map(n => {
+                const f = state.mainFreq[n] || 0;
+                const hc = getHeatClass(f, false);
+                return `<span class="ball-main">${n}<span class="ball-freq ${hc}">${f}x</span></span>`;
+            }).join('');
+
+            const starHtml = row.star.map(s => {
+                const f = state.starFreq[s] || 0;
+                const hc = getHeatClass(f, true);
+                return `<span class="ball-star">${s}<span class="ball-freq ${hc}">${f}x</span></span>`;
+            }).join('');
+
+            return `<div class="balls-group">${mainHtml}</div><div class="balls-group">${starHtml}</div>`;
+        }
+
+        function renderGeneratedRows() {
+            const container = document.getElementById('generated-rows-list');
+            if (!container) return;
+            if (state.generatedRows.length === 0) {
+                container.innerHTML = '<div style="font-size:12.5px;color:var(--text-secondary);">Tryck på Generera rader ovan.</div>';
+                return;
+            }
+            container.innerHTML = state.generatedRows.map((row, idx) => {
+                const saved = isRowSaved(row);
+                const played = isRowPlayed(row);
+                return `
+                <div class="row-card">
+                    <div class="row-card-top">
+                        <span class="row-index-badge">Rad ${idx + 1}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="toggleSaveGeneratedRow(${idx})" class="row-action-btn ${saved ? 'is-saved' : ''}">${saved ? '✓ Sparad' : '⭐ Spara'}</button>
+                            <button type="button" onclick="markGeneratedRowPlayed(${idx})" class="row-action-btn ${played ? 'is-played' : ''}">${played ? '✓ Spelad' : '🎟️ Spela'}</button>
+                        </div>
+                    </div>
+                    <div class="row-card-balls">${renderRowBallsHTML(row)}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleSaveGeneratedRow(idx) {
+            const row = state.generatedRows[idx];
+            if (!row) return;
+            const sig = rowSignature(row);
+            const existingIdx = state.savedRows.findIndex(r => rowSignature(r) === sig);
+            if (existingIdx >= 0) {
+                state.savedRows.splice(existingIdx, 1);
+                showToast('Rad borttagen från sparade.');
+            } else {
+                state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: new Date().toISOString() });
+                showToast('⭐ Rad sparad i favoriter!');
+            }
+            persistSavedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+        }
+
+        function saveAllGeneratedRows() {
+            let added = 0;
+            for (const row of state.generatedRows) {
+                if (!isRowSaved(row)) {
+                    state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: new Date().toISOString() });
+                    added++;
+                }
+            }
+            persistSavedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+            showToast(added > 0 ? `⭐ Sparade ${added} nya rader!` : 'Alla rader är redan sparade.');
+        }
+
+        function markGeneratedRowPlayed(idx) {
+            const row = state.generatedRows[idx];
+            if (!row) return;
+            if (!isRowPlayed(row)) {
+                state.playedRows.unshift({ main: [...row.main], star: [...row.star], playedAt: new Date().toISOString() });
+                persistPlayedRows();
+                renderGeneratedRows();
+                renderSavedRows();
+                renderPlayedRows();
+                showToast('🎟️ Rad loggad under Spelade rader!');
+            } else {
+                showToast('Denna rad är redan loggad som spelad.');
+            }
+        }
+
+        function renderSavedRows() {
+            const list = document.getElementById('saved-rows-list');
+            const badge = document.getElementById('saved-rows-count');
+            if (badge) badge.textContent = String(state.savedRows.length);
+            if (!list) return;
+
+            if (state.savedRows.length === 0) {
+                list.innerHTML = '<div style="font-size:12.5px;color:var(--text-secondary);">Inga sparade rader ännu. Tryck på <strong>⭐ Spara</strong> på en rad du gillar!</div>';
+                return;
+            }
+
+            list.innerHTML = state.savedRows.map((row, idx) => {
+                const played = isRowPlayed(row);
+                const dateLabel = row.savedAt ? new Date(row.savedAt).toLocaleDateString('sv-SE') : 'Sparad';
+                return `
+                <div class="row-card">
+                    <div class="row-card-top">
+                        <span class="row-index-badge">#${idx + 1} • ${dateLabel}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="markSavedRowPlayed(${idx})" class="row-action-btn ${played ? 'is-played' : ''}">${played ? '✓ Spelad' : '🎟️ Spela'}</button>
+                            <button type="button" onclick="deleteSavedRow(${idx})" class="row-action-btn" style="color:#fda4af;" title="Radera rad">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="row-card-balls">${renderRowBallsHTML(row)}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function markSavedRowPlayed(idx) {
+            toggleRowPlayed(state.savedRows[idx]);
+        }
+
+        function playAllSavedRows() {
+            if (state.savedRows.length === 0) {
+                showToast('Du har inga sparade rader att logga.');
+                return;
+            }
+            let added = 0;
+            for (const row of state.savedRows) {
+                if (!isRowPlayed(row)) {
+                    state.playedRows.unshift({ main: [...row.main], star: [...row.star], playedAt: new Date().toISOString() });
+                    added++;
+                }
+            }
+            persistPlayedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+            renderPlayedRows();
+            showToast(added > 0 ? `🎟️ Loggade ${added} rader som spelade!` : 'Alla sparade rader är redan loggade som spelade.');
+        }
+
+        function deleteSavedRow(idx) {
+            state.savedRows.splice(idx, 1);
+            persistSavedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+            showToast('🗑️ Sparad rad raderad.');
+        }
+
+        function clearAllSavedRows() {
+            if (state.savedRows.length === 0) return;
+            state.savedRows = [];
+            persistSavedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+            showToast('🗑️ Alla sparade rader rensade.');
+        }
+
+        function renderPlayedRows() {
+            const list = document.getElementById('played-rows-list');
+            const badge = document.getElementById('played-rows-count');
+            if (badge) badge.textContent = String(state.playedRows.length);
+            if (!list) return;
+
+            if (state.playedRows.length === 0) {
+                list.innerHTML = '<div style="font-size:12.5px;color:var(--text-secondary);">Inga spelade rader loggade ännu. Tryck på <strong>🎟️ Spela</strong> när du lämnat in en rad.</div>';
+                return;
+            }
+
+            list.innerHTML = state.playedRows.map((row, idx) => {
+                const dateLabel = row.playedAt ? new Date(row.playedAt).toLocaleDateString('sv-SE') : 'Spelad';
+                return `
+                <div class="row-card">
+                    <div class="row-card-top">
+                        <span class="row-index-badge" style="color:#6ee7b7;">🎟️ #${idx + 1} • ${dateLabel}</span>
+                        <button type="button" onclick="deletePlayedRow(${idx})" class="row-action-btn" style="color:#fda4af;" title="Radera spelad rad">🗑️</button>
+                    </div>
+                    <div class="row-card-balls">${renderRowBallsHTML(row)}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function deletePlayedRow(idx) {
+            state.playedRows.splice(idx, 1);
+            persistPlayedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+            renderPlayedRows();
+            showToast('🗑️ Spelad rad raderad.');
+        }
+
+        function clearAllPlayedRows() {
+            if (state.playedRows.length === 0) return;
+            state.playedRows = [];
+            persistPlayedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+            renderPlayedRows();
+            showToast('🗑️ Spelade rader rensade.');
+        }
+
+        function copyTextFallback(text, successMsg = '📋 Kopierat till urklipp!') {
+            if (!text) return;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+            } catch (_) {
+                showToast('⚠️ Kunde inte kopiera automatiskt – markera texten manuellt.');
+            }
+        }
+
+        function copyRowsToClipboard(rows, label = 'Rader') {
+            if (!Array.isArray(rows) || rows.length === 0) {
+                showToast(`Inga ${label.toLowerCase()} att kopiera.`);
+                return;
+            }
+            const lines = rows.map((r, i) => `Rad ${i + 1}: ${r.main.join(', ')} + [${r.star.join(', ')}]`);
+            copyTextFallback(lines.join('\n'), `📋 Kopierade ${rows.length} rader!`);
+        }
+
+        function buildBackupJsonString() {
+            let savedToExport = Array.isArray(state.savedRows) ? [...state.savedRows] : [];
+            let playedToExport = Array.isArray(state.playedRows) ? [...state.playedRows] : [];
+
+            if (savedToExport.length === 0) {
+                try {
+                    const rawS = localStorage.getItem(STORAGE_KEYS.SAVED_ROWS);
+                    if (rawS) {
+                        const parsedS = JSON.parse(rawS);
+                        if (Array.isArray(parsedS) && parsedS.length > 0) {
+                            savedToExport = parsedS;
+                            state.savedRows = parsedS;
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            if (playedToExport.length === 0) {
+                try {
+                    const rawP = localStorage.getItem(STORAGE_KEYS.PLAYED_ROWS);
+                    if (rawP) {
+                        const parsedP = JSON.parse(rawP);
+                        if (Array.isArray(parsedP) && parsedP.length > 0) {
+                            playedToExport = parsedP;
+                            state.playedRows = parsedP;
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            const payload = {
+                app: 'EurojackpotGenerator',
+                version: '4.5',
+                exportedAt: new Date().toISOString(),
+                savedRows: savedToExport,
+                playedRows: playedToExport
+            };
+            return {
+                jsonStr: JSON.stringify(payload, null, 2),
+                savedCount: savedToExport.length,
+                playedCount: playedToExport.length
+            };
+        }
+
+        function exportBackupJson() {
+            const { jsonStr, savedCount, playedCount } = buildBackupJsonString();
+            const exportBox = document.getElementById('export-backup-box');
+            const exportTa = document.getElementById('export-json-textarea');
+            const exportSum = document.getElementById('export-backup-summary');
+
+            if (exportBox && exportTa) {
+                exportTa.value = jsonStr;
+                if (exportSum) {
+                    exportSum.textContent = `📤 Backup klar (${savedCount} sparade, ${playedCount} spelade)`;
+                }
+                exportBox.classList.remove('hidden');
+                exportTa.focus();
+                exportTa.select();
+            }
+            copyTextFallback(jsonStr, `✅ Backup (${savedCount} sparade, ${playedCount} spelade) kopierad!`);
+        }
+
+        function copyExportTextarea() {
+            const exportTa = document.getElementById('export-json-textarea');
+            if (!exportTa || !exportTa.value) return;
+            exportTa.focus();
+            exportTa.select();
+            copyTextFallback(exportTa.value, '📋 Backup-koden kopierad till urklipp!');
+        }
+
+        function shareExportBackup() {
+            const { jsonStr } = buildBackupJsonString();
+            const dateStr = new Date().toISOString().slice(0, 10);
+            const filename = `eurojackpot-rader-${dateStr}.json`;
+
+            if (navigator.share) {
+                try {
+                    const file = new File([jsonStr], filename, { type: 'application/json' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        navigator.share({ title: 'Eurojackpot Backup', files: [file] }).catch(() => {});
+                        return;
+                    }
+                } catch (_) {}
+                navigator.share({ title: 'Eurojackpot Backup', text: jsonStr }).catch(() => {});
+                return;
+            }
+
+            try {
+                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('📁 Backup-fil nedladdad!');
+            } catch (_) {
+                copyExportTextarea();
+            }
+        }
+
+        function toggleRestoreBox(forceState) {
+            const box = document.getElementById('restore-backup-box');
+            if (!box) return;
+            if (typeof forceState === 'boolean') box.classList.toggle('hidden', !forceState);
+            else box.classList.toggle('hidden');
+        }
+
+        function applyBackupData(parsed) {
+            if (!parsed || typeof parsed !== 'object') {
+                showToast('⚠️ Ogiltigt backup-format.');
+                return;
+            }
+            let addedSaved = 0;
+            let addedPlayed = 0;
+
+            if (Array.isArray(parsed.savedRows)) {
+                for (const r of parsed.savedRows) {
+                    if (r && Array.isArray(r.main) && Array.isArray(r.star) && r.main.length === 5 && r.star.length === 2) {
+                        const clean = { main: r.main.map(Number).sort((a, b) => a - b), star: r.star.map(Number).sort((a, b) => a - b), savedAt: r.savedAt || new Date().toISOString() };
+                        if (!isRowSaved(clean)) {
+                            state.savedRows.push(clean);
+                            addedSaved++;
+                        }
+                    }
+                }
+            }
+
+            if (Array.isArray(parsed.playedRows)) {
+                for (const r of parsed.playedRows) {
+                    if (r && Array.isArray(r.main) && Array.isArray(r.star) && r.main.length === 5 && r.star.length === 2) {
+                        const clean = { main: r.main.map(Number).sort((a, b) => a - b), star: r.star.map(Number).sort((a, b) => a - b), playedAt: r.playedAt || new Date().toISOString() };
+                        if (!isRowPlayed(clean)) {
+                            state.playedRows.push(clean);
+                            addedPlayed++;
+                        }
+                    }
+                }
+            }
+
+            persistSavedRows();
+            persistPlayedRows();
+            renderGeneratedRows();
+            renderSavedRows();
+            renderPlayedRows();
+            toggleRestoreBox(false);
+            showToast(`✅ Återställde ${addedSaved} sparade och ${addedPlayed} spelade rader!`);
+        }
+
+        function handleImportBackupFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    applyBackupData(parsed);
+                } catch (_) {
+                    showToast('⚠️ Kunde inte läsa JSON-filen.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function importBackupFromText() {
+            const ta = document.getElementById('restore-json-textarea');
+            if (!ta || !ta.value.trim()) {
+                showToast('Klistra in din backup-kod först.');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(ta.value.trim());
+                ta.value = '';
+                applyBackupData(parsed);
+            } catch (_) {
+                showToast('⚠️ Ogiltig JSON-text.');
+            }
+        }
+
+        function toggleLockPanel() {
+            const panel = document.getElementById('lock-numbers-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function renderLockGrids() {
+            const mainGrid = document.getElementById('lock-main-grid');
+            const starGrid = document.getElementById('lock-star-grid');
+            const badge = document.getElementById('locked-count-badge');
+            if (badge) badge.textContent = String(state.lockedMain.size + state.lockedStar.size);
+
+            if (mainGrid) {
+                let html = '';
+                for (let n = 1; n <= 50; n++) {
+                    const f = state.mainFreq[n] || 0;
+                    const hc = getHeatClass(f, false);
+                    const locked = state.lockedMain.has(n);
+                    html += `<button type="button" onclick="toggleLockNumber(${n}, false)" class="pick-btn ${locked ? 'is-locked-main' : ''}"><span>${n}</span><small class="${hc}">${f}x</small></button>`;
+                }
+                mainGrid.innerHTML = html;
+            }
+
+            if (starGrid) {
+                let html = '';
+                for (let s = 1; s <= 12; s++) {
+                    const f = state.starFreq[s] || 0;
+                    const hc = getHeatClass(f, true);
+                    const locked = state.lockedStar.has(s);
+                    html += `<button type="button" onclick="toggleLockNumber(${s}, true)" class="pick-btn ${locked ? 'is-locked-star' : ''}"><span>${s}</span><small class="${hc}">${f}x</small></button>`;
+                }
+                starGrid.innerHTML = html;
+            }
+        }
+
+        function toggleLockNumber(num, isStar) {
+            const set = isStar ? state.lockedStar : state.lockedMain;
+            const limit = isStar ? 2 : 5;
+            if (set.has(num)) set.delete(num);
+            else {
+                if (set.size >= limit) {
+                    showToast(`Max ${limit} låsta ${isStar ? 'stjärnnummer' : 'huvudnummer'}.`);
+                    return;
+                }
+                set.add(num);
+            }
+            renderLockGrids();
+        }
+
+        function clearLockedNumbers() {
+            state.lockedMain.clear();
+            state.lockedStar.clear();
+            renderLockGrids();
+            showToast('Låsta nummer rensade.');
+        }
+
+        function toggleFilter(key) {
+            state.filters[key] = !state.filters[key];
+            const el = document.getElementById(key === 'oddEven' ? 'toggle-odd-even' : 'toggle-sum-range');
+            if (el) {
+                el.classList.toggle('is-active', state.filters[key]);
+                const baseLabel = key === 'oddEven' ? 'Udda/Jämn balans' : 'Optimal summa (95–165)';
+                el.textContent = `${state.filters[key] ? '✓' : '○'} ${baseLabel}`;
+            }
+        }
+
+        /* SYSTEMSPEL */
+        function renderSystemGrids() {
+            const mainGrid = document.getElementById('sys-main-grid');
+            const starGrid = document.getElementById('sys-star-grid');
+            const mc = document.getElementById('sys-main-count');
+            const sc = document.getElementById('sys-star-count');
+            if (mc) mc.textContent = String(state.sysMain.size);
+            if (sc) sc.textContent = String(state.sysStar.size);
+
+            if (mainGrid) {
+                let html = '';
+                for (let n = 1; n <= 50; n++) {
+                    const f = state.mainFreq[n] || 0;
+                    const hc = getHeatClass(f, false);
+                    const active = state.sysMain.has(n);
+                    html += `<button type="button" onclick="toggleSysNumber(${n}, false)" class="pick-btn ${active ? 'is-sys-main' : ''}"><span>${n}</span><small class="${hc}">${f}x</small></button>`;
+                }
+                mainGrid.innerHTML = html;
+            }
+
+            if (starGrid) {
+                let html = '';
+                for (let s = 1; s <= 12; s++) {
+                    const f = state.starFreq[s] || 0;
+                    const hc = getHeatClass(f, true);
+                    const active = state.sysStar.has(s);
+                    html += `<button type="button" onclick="toggleSysNumber(${s}, true)" class="pick-btn ${active ? 'is-sys-star' : ''}"><span>${s}</span><small class="${hc}">${f}x</small></button>`;
+                }
+                starGrid.innerHTML = html;
+            }
+        }
+
+        function toggleSysNumber(num, isStar) {
+            const set = isStar ? state.sysStar : state.sysMain;
+            const limit = isStar ? 5 : 10;
+            if (set.has(num)) set.delete(num);
+            else {
+                if (set.size >= limit) {
+                    showToast(`Max ${limit} ${isStar ? 'stjärnnummer' : 'huvudnummer'} i systemet.`);
+                    return;
+                }
+                set.add(num);
+            }
+            renderSystemGrids();
+        }
+
+        function autoPickSystemNumbers() {
+            const sortedMain = Object.entries(state.mainFreq).sort((a, b) => b[1] - a[1]).slice(0, 7).map(e => Number(e[0]));
+            const sortedStar = Object.entries(state.starFreq).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => Number(e[0]));
+            state.sysMain = new Set(sortedMain);
+            state.sysStar = new Set(sortedStar);
+            renderSystemGrids();
+            buildSystemRows();
+        }
+
+        function clearSystemSelection() {
+            state.sysMain.clear();
+            state.sysStar.clear();
+            state.systemRows = [];
+            renderSystemGrids();
+            renderSystemRows();
+        }
+
+        function getCombinations(arr, k) {
+            const res = [];
+            function helper(start, combo) {
+                if (combo.length === k) { res.push([...combo]); return; }
+                for (let i = start; i <= arr.length - (k - combo.length); i++) {
+                    combo.push(arr[i]);
+                    helper(i + 1, combo);
+                    combo.pop();
+                }
+            }
+            helper(0, []);
+            return res;
+        }
+
+        function buildSystemRows() {
+            const mains = [...state.sysMain].sort((a, b) => a - b);
+            const stars = [...state.sysStar].sort((a, b) => a - b);
+            if (mains.length < 5 || stars.length < 2) {
+                showToast('Välj minst 5 huvudnummer och 2 stjärnnummer.');
+                return;
+            }
+            const mainCombos = getCombinations(mains, 5);
+            const starCombos = getCombinations(stars, 2);
+            let all = [];
+            for (const m of mainCombos) {
+                for (const s of starCombos) {
+                    all.push({ main: m, star: s });
+                }
+            }
+            const totalBefore = all.length;
+            if (state.sysMaxRows > 0 && all.length > state.sysMaxRows) {
+                all = all.sort(() => Math.random() - 0.5).slice(0, state.sysMaxRows);
+            }
+            state.systemRows = all;
+            const summary = document.getElementById('sys-summary-bar');
+            if (summary) {
+                summary.textContent = state.sysMaxRows > 0 && totalBefore > all.length
+                    ? `Reducerat från ${totalBefore} till ${all.length} rader.`
+                    : `Totalt ${all.length} systemrader (${mains.length} + ${stars.length}).`;
+            }
+            renderSystemRows();
+        }
+
+        function renderSystemRows() {
+            const list = document.getElementById('sys-rows-list');
+            const badge = document.getElementById('sys-rows-count');
+            if (badge) badge.textContent = String(state.systemRows.length);
+            if (!list) return;
+
+            if (state.systemRows.length === 0) {
+                list.innerHTML = '<div style="font-size:12.5px;color:var(--text-secondary);">Välj nummer ovan och tryck på <strong>🧩 Skapa systemrader</strong>.</div>';
+                return;
+            }
+
+            list.innerHTML = state.systemRows.slice(0, 120).map((row, idx) => {
+                const saved = isRowSaved(row);
+                const played = isRowPlayed(row);
+                return `
+                <div class="row-card">
+                    <div class="row-card-top">
+                        <span class="row-index-badge">Sys #${idx + 1}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="saveSystemRow(${idx})" class="row-action-btn ${saved ? 'is-saved' : ''}">${saved ? '✓ Sparad' : '⭐ Spara'}</button>
+                            <button type="button" onclick="markSystemRowPlayed(${idx})" class="row-action-btn ${played ? 'is-played' : ''}">${played ? '✓ Spelad' : '🎟️ Spela'}</button>
+                        </div>
+                    </div>
+                    <div class="row-card-balls">${renderRowBallsHTML(row)}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function markSystemRowPlayed(idx) {
+            toggleRowPlayed(state.systemRows[idx]);
+        }
+
+        function saveSystemRow(idx) {
+            const row = state.systemRows[idx];
+            if (!row) return;
+            if (!isRowSaved(row)) {
+                state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: new Date().toISOString() });
+                persistSavedRows();
+                renderSystemRows();
+                renderSavedRows();
+                showToast('⭐ Systemrad sparad!');
+            }
+        }
+
+        function saveAllSystemRows() {
+            let added = 0;
+            for (const row of state.systemRows) {
+                if (!isRowSaved(row)) {
+                    state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: new Date().toISOString() });
+                    added++;
+                }
+            }
+            persistSavedRows();
+            renderSystemRows();
+            renderSavedRows();
+            showToast(added > 0 ? `⭐ Sparade ${added} systemrader!` : 'Alla systemrader är redan sparade.');
+        }
+
+        /* STATISTIKFLIK */
+        function toggleStatsSort() {
+            state.statsSortByFreq = !state.statsSortByFreq;
+            const btn = document.getElementById('btn-stats-sort');
+            if (btn) {
+                btn.textContent = state.statsSortByFreq ? '🔢 Sortera: Nummerordning' : '🔥 Sortera: Hetast';
+            }
+            renderStatsTab();
+        }
+
+        function renderStatsTab() {
+            const mainEntries = Object.entries(state.mainFreq).map(([k, v]) => ({ num: Number(k), freq: v }));
+            const starEntries = Object.entries(state.starFreq).map(([k, v]) => ({ num: Number(k), freq: v }));
+
+            const topMain = [...mainEntries].sort((a, b) => b.freq - a.freq).slice(0, 5).map(e => `${e.num} (${e.freq}x)`).join(', ');
+            const topStar = [...starEntries].sort((a, b) => b.freq - a.freq).slice(0, 3).map(e => `${e.num} (${e.freq}x)`).join(', ');
+
+            const tm = document.getElementById('stat-top-main');
+            const ts = document.getElementById('stat-top-star');
+            if (tm) tm.textContent = topMain;
+            if (ts) ts.textContent = topStar;
+
+            if (state.statsSortByFreq) {
+                mainEntries.sort((a, b) => b.freq - a.freq || a.num - b.num);
+                starEntries.sort((a, b) => b.freq - a.freq || a.num - b.num);
+            } else {
+                mainEntries.sort((a, b) => a.num - b.num);
+                starEntries.sort((a, b) => a.num - b.num);
+            }
+
+            const mainBars = document.getElementById('stats-bars-main');
+            if (mainBars) {
+                const maxM = Math.max(1, state.freqBounds.mainMax);
+                mainBars.innerHTML = mainEntries.map(e => {
+                    const pct = Math.round((e.freq / maxM) * 100);
+                    const hc = getHeatClass(e.freq, false);
+                    return `
+                    <div class="stat-bar-row">
+                        <strong style="text-align:right;">${e.num}</strong>
+                        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div>
+                        <span class="${hc}" style="font-weight:800;text-align:right;">${e.freq}x</span>
+                    </div>`;
+                }).join('');
+            }
+
+            const starBars = document.getElementById('stats-bars-star');
+            if (starBars) {
+                const maxS = Math.max(1, state.freqBounds.starMax);
+                starBars.innerHTML = starEntries.map(e => {
+                    const pct = Math.round((e.freq / maxS) * 100);
+                    const hc = getHeatClass(e.freq, true);
+                    return `
+                    <div class="stat-bar-row">
+                        <strong style="text-align:right;color:var(--amber-light);">★ ${e.num}</strong>
+                        <div class="stat-bar-track"><div class="stat-bar-fill is-star" style="width:${pct}%"></div></div>
+                        <span class="${hc}" style="font-weight:800;text-align:right;">${e.freq}x</span>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            ['generator', 'system', 'stats', 'apk'].forEach(t => {
+                const sec = document.getElementById(`view-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+            });
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-tab') === tabName);
+            });
+            if (tabName === 'stats') renderStatsTab();
+        }
+
+        function copyCodeBlock(id) {
+            const el = document.getElementById(id);
+            if (el) copyTextFallback(el.textContent, '📋 Kod kopierad till urklipp!');
+        }
+
         function initApp() {
             loadLocalCache();
-            recomputeFreqBounds();
+            updateStatsStatusUI();
 
-            // Synka initial knappstatus med sparade inställningar
-            ['weighted', 'balanced', 'uniform', 'cold'].forEach(m => {
-                const btn = document.getElementById(`mode-${m}`);
-                if (btn) btn.classList.toggle('is-active', m === state.mode);
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
             });
-            [1, 2, 4, 6, 8, 12].forEach(c => {
-                const btn = document.getElementById(`count-${c}`);
-                if (btn) btn.classList.toggle('is-active', c === state.rowCount);
-            });
-            const freqBtn = document.getElementById('btn-toggle-ball-freq');
-            if (freqBtn) freqBtn.textContent = `Visa frekvens: ${state.showFreqOnBalls ? 'På' : 'Av'}`;
 
-            updateStatsStatusUi();
+            document.querySelectorAll('#mode-selector [data-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.mode = btn.getAttribute('data-mode');
+                    document.querySelectorAll('#mode-selector [data-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+                });
+            });
+
+            document.querySelectorAll('#row-count-chips [data-count]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.rowCount = Number(btn.getAttribute('data-count'));
+                    document.querySelectorAll('#row-count-chips [data-count]').forEach(b => b.classList.toggle('is-active', b === btn));
+                });
+            });
+
+            document.querySelectorAll('#sys-reduce-chips [data-max]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.sysMaxRows = Number(btn.getAttribute('data-max'));
+                    document.querySelectorAll('#sys-reduce-chips [data-max]').forEach(b => b.classList.toggle('is-active', b === btn));
+                });
+            });
+
             renderLockGrids();
+            renderSystemGrids();
             generateRows();
             renderSavedRows();
             renderPlayedRows();
 
-            // Injicera manifest & kör bakgrundssynk endast utanför sandboxade förhandsvisningar
-            const isSandbox = location.protocol === 'about:' || location.hostname.includes('usercontent');
-            if (!isSandbox && (location.protocol === 'http:' || location.protocol === 'https:')) {
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = './manifest.json';
-                document.head.appendChild(link);
-            }
-
-            if (!isSandbox) {
-                setTimeout(() => {
-                    try {
-                        const raw = localStorage.getItem(STORAGE_KEYS.STATS);
-                        const cached = raw ? JSON.parse(raw) : null;
-                        const sixHoursMs = 6 * 60 * 60 * 1000;
-                        if (!cached || !cached.cachedAt || (Date.now() - cached.cachedAt > sixHoursMs)) {
-                            syncStatsFromGitHub(false);
-                        }
-                    } catch (_) {}
-                }, 600);
-            }
+            setTimeout(() => syncLiveStats(false), 700);
         }
 
         if (document.readyState === 'loading') {
