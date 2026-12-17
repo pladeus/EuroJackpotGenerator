@@ -947,7 +947,7 @@
                     </div>
                     <pre class="code-box" id="code-package-json">{
   "name": "eurojackpot-generator",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.0.0",
@@ -1005,7 +1005,7 @@ jobs:
       - name: Uppdatera versionskod
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "5.1.${{ github.run_number }}"/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "5.2.${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
@@ -1045,7 +1045,7 @@ jobs:
     <div id="toast-banner" class="toast-banner hidden"></div>
 
     <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v5.1</strong> • Lokal CSV &amp; Google Drive Sync + Android APK
+        Eurojackpot Generator <strong style="color:var(--amber);">v5.2</strong> • Lokal CSV &amp; Google Drive Sync + Android APK
     </footer>
 
     <script>
@@ -1813,7 +1813,7 @@ jobs:
 
             const payload = {
                 app: 'EurojackpotGenerator',
-                version: '5.1',
+                version: '5.2',
                 exportedAt: new Date().toISOString(),
                 savedRows: savedToExport,
                 playedRows: playedToExport
