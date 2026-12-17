@@ -1244,8 +1244,21 @@ jobs:
                 setDriveStatus(`✅ Synkad till Drive kl ${nowStr}`);
                 if (manual) showToast('✅ eurojackpot.csv sparad på din Google Drive!');
             } catch (_) {
-                setDriveStatus('⚠️ Offline – sparad i lokal CSV');
-                if (manual) showToast('⚠️ Kunde inte nå Drive just nu – sparat lokalt.');
+                try {
+                    const payload = JSON.stringify({ rows: buildCsvRowsArray() });
+                    await fetch(state.driveUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: payload
+                    });
+                    const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+                    setDriveStatus(`✅ Skickad till Drive kl ${nowStr} (no-cors)`);
+                    if (manual) showToast('✅ Skickad till din Google Drive!');
+                } catch (__) {
+                    setDriveStatus('⚠️ Offline – sparad i lokal CSV');
+                    if (manual) showToast('⚠️ Kunde inte nå Drive just nu – sparat lokalt.');
+                }
             }
         }
 
