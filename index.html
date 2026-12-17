@@ -947,7 +947,7 @@
                     </div>
                     <pre class="code-box" id="code-package-json">{
   "name": "eurojackpot-generator",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.0.0",
@@ -1005,7 +1005,7 @@ jobs:
       - name: Uppdatera versionskod
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "5.2.${{ github.run_number }}"/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "5.3.${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
@@ -1045,34 +1045,36 @@ jobs:
     <div id="toast-banner" class="toast-banner hidden"></div>
 
     <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v5.2</strong> • Lokal CSV &amp; Google Drive Sync + Android APK
+        Eurojackpot Generator <strong style="color:var(--amber);">v5.3</strong> • Lokal CSV &amp; Google Drive Sync + Android APK
     </footer>
 
     <script>
         const GITHUB_STATS_RAW_URL = 'https://raw.githubusercontent.com/kentash1/EuroJackpotGenerator/main/stats.json';
         const DEFAULT_DRIVE_WEBAPP_URL = '';
-
-        const DEFAULT_MAIN_FREQ = {
-            1: 95, 2: 92, 3: 101, 4: 94, 5: 90, 6: 104, 7: 107, 8: 98, 9: 103, 10: 99,
-            11: 106, 12: 96, 13: 102, 14: 105, 15: 93, 16: 108, 17: 101, 18: 99, 19: 104, 20: 114,
-            21: 97, 22: 103, 23: 95, 24: 91, 25: 98, 26: 94, 27: 96, 28: 92, 29: 105, 30: 97,
-            31: 93, 32: 101, 33: 100, 34: 111, 35: 109, 36: 88, 37: 95, 38: 96, 39: 102, 40: 106,
-            41: 94, 42: 98, 43: 91, 44: 99, 45: 103, 46: 97, 47: 95, 48: 85, 49: 110, 50: 92
-        };
-
-        const DEFAULT_STAR_FREQ = {
-            1: 175, 2: 162, 3: 188, 4: 168, 5: 184, 6: 171,
-            7: 159, 8: 179, 9: 174, 10: 166, 11: 128, 12: 124
-        };
+        const STOCKHOLM_TZ = 'Europe/Stockholm';
+        const STATS_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
         const STORAGE_KEYS = {
-            STATS: 'ej_stats_cache_v3',
+            STATS: 'ej_stats_cache_v1',
             SAVED_ROWS: 'ej_saved_rows_v1',
             PLAYED_ROWS: 'ej_played_rows_v1',
             CSV_DB: 'ej_csv_db_v1',
             DRIVE_URL: 'ej_drive_webapp_url_v1'
         };
-        const STATS_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+        const DEFAULT_MAIN_FREQ = {
+            1: 92, 2: 88, 3: 95, 4: 86, 5: 90, 6: 98, 7: 96, 8: 89, 9: 91, 10: 94,
+            11: 102, 12: 93, 13: 87, 14: 99, 15: 91, 16: 96, 17: 95, 18: 90, 19: 104, 20: 112,
+            21: 92, 22: 93, 23: 97, 24: 89, 25: 91, 26: 88, 27: 90, 28: 94, 29: 96, 30: 87,
+            31: 91, 32: 95, 33: 92, 34: 105, 35: 103, 36: 89, 37: 93, 38: 96, 39: 97, 40: 99,
+            41: 88, 42: 92, 43: 90, 44: 95, 45: 101, 46: 93, 47: 94, 48: 86, 49: 108, 50: 91
+        };
+
+        const DEFAULT_STAR_FREQ = {
+            1: 148, 2: 145, 3: 162, 4: 142, 5: 168, 6: 144,
+            7: 149, 8: 158, 9: 146, 10: 152, 11: 138, 12: 140
+        };
+
         const state = {
             activeTab: 'generator',
             mode: 'weighted',
@@ -1083,30 +1085,46 @@ jobs:
             generatedRows: [],
             savedRows: [],
             playedRows: [],
-            driveUrl: DEFAULT_DRIVE_WEBAPP_URL,
-            driveSyncTimer: null,
             sysMain: new Set(),
             sysStar: new Set(),
             sysMaxRows: 0,
             systemRows: [],
             mainFreq: { ...DEFAULT_MAIN_FREQ },
             starFreq: { ...DEFAULT_STAR_FREQ },
+            freqBounds: { mainMin: 86, mainMax: 112, starMin: 138, starMax: 168 },
             statsUpdatedAt: null,
             statsFetchedAt: 0,
             statsSource: 'Inbyggd historisk bas',
             statsSortByFreq: true,
-            freqBounds: { mainMin: 85, mainMax: 114, starMin: 124, starMax: 188 }
+            driveUrl: DEFAULT_DRIVE_WEBAPP_URL,
+            driveSyncTimer: null
         };
 
         function recomputeFreqBounds() {
-            const mVals = Object.values(state.mainFreq);
-            const sVals = Object.values(state.starFreq);
-            state.freqBounds = {
-                mainMin: Math.min(...mVals),
-                mainMax: Math.max(...mVals),
-                starMin: Math.min(...sVals),
-                starMax: Math.max(...sVals)
-            };
+            const mainVals = Object.values(state.mainFreq).map(Number).filter(n => !isNaN(n));
+            const starVals = Object.values(state.starFreq).map(Number).filter(n => !isNaN(n));
+            if (mainVals.length > 0) {
+                state.freqBounds.mainMin = Math.min(...mainVals);
+                state.freqBounds.mainMax = Math.max(...mainVals);
+            }
+            if (starVals.length > 0) {
+                state.freqBounds.starMin = Math.min(...starVals);
+                state.freqBounds.starMax = Math.max(...starVals);
+            }
+        }
+
+        function formatStockholmTime(date = new Date()) {
+            return date.toLocaleTimeString('sv-SE', {
+                timeZone: STOCKHOLM_TZ,
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatStockholmDate(dateInput) {
+            return new Date(dateInput).toLocaleDateString('sv-SE', {
+                timeZone: STOCKHOLM_TZ
+            });
         }
 
         function getHeatClass(freq, isStar) {
@@ -1240,7 +1258,7 @@ jobs:
                     body: payload
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
-                const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+                const nowStr = formatStockholmTime();
                 setDriveStatus(`✅ Synkad till Drive kl ${nowStr}`);
                 if (manual) showToast('✅ eurojackpot.csv sparad på din Google Drive!');
             } catch (_) {
@@ -1252,7 +1270,7 @@ jobs:
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: payload
                     });
-                    const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+                    const nowStr = formatStockholmTime();
                     setDriveStatus(`✅ Skickad till Drive kl ${nowStr} (no-cors)`);
                     if (manual) showToast('✅ Skickad till din Google Drive!');
                 } catch (__) {
@@ -1308,7 +1326,7 @@ jobs:
                         renderSavedRows();
                         renderPlayedRows();
                     }
-                    const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+                    const nowStr = formatStockholmTime();
                     setDriveStatus(`✅ Synkad med Drive kl ${nowStr}`);
                     if (manual) {
                         showToast(addedSaved + addedPlayed > 0
@@ -1383,8 +1401,7 @@ jobs:
             let dateText = '';
             if (state.statsUpdatedAt) {
                 try {
-                    const d = new Date(state.statsUpdatedAt);
-                    dateText = ` • Uppdaterad ${d.toLocaleDateString('sv-SE')}`;
+                    dateText = ` • Uppdaterad ${formatStockholmDate(state.statsUpdatedAt)}`;
                 } catch (_) {}
             }
             if (label) label.textContent = `${state.statsSource}${dateText}`;
@@ -1656,7 +1673,7 @@ jobs:
 
             list.innerHTML = state.savedRows.map((row, idx) => {
                 const played = isRowPlayed(row);
-                const dateLabel = row.savedAt ? new Date(row.savedAt).toLocaleDateString('sv-SE') : 'Sparad';
+                const dateLabel = row.savedAt ? formatStockholmDate(row.savedAt) : 'Sparad';
                 return `
                 <div class="row-card">
                     <div class="row-card-top">
@@ -1723,7 +1740,7 @@ jobs:
             }
 
             list.innerHTML = state.playedRows.map((row, idx) => {
-                const dateLabel = row.playedAt ? new Date(row.playedAt).toLocaleDateString('sv-SE') : 'Spelad';
+                const dateLabel = row.playedAt ? formatStockholmDate(row.playedAt) : 'Spelad';
                 return `
                 <div class="row-card">
                     <div class="row-card-top">
@@ -1813,7 +1830,7 @@ jobs:
 
             const payload = {
                 app: 'EurojackpotGenerator',
-                version: '5.2',
+                version: '5.3',
                 exportedAt: new Date().toISOString(),
                 savedRows: savedToExport,
                 playedRows: playedToExport
