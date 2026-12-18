@@ -947,7 +947,7 @@
                     </div>
                     <pre class="code-box" id="code-package-json">{
   "name": "eurojackpot-generator",
-  "version": "5.3.0",
+  "version": "5.5.0",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.0.0",
@@ -1005,7 +1005,7 @@ jobs:
       - name: Uppdatera versionskod
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "5.3.${{ github.run_number }}"/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "5.5.${{ github.run_number }}"/g' android/app/build.gradle
 
       - name: Bygg Android APK
         run: |
@@ -1045,7 +1045,7 @@ jobs:
     <div id="toast-banner" class="toast-banner hidden"></div>
 
     <footer class="app-footer">
-        Eurojackpot Generator <strong style="color:var(--amber);">v5.3</strong> • Lokal CSV &amp; Google Drive Sync + Android APK
+        Eurojackpot Generator <strong style="color:var(--amber);">v5.5</strong> • Lokal CSV &amp; Google Drive Sync + Android APK
     </footer>
 
     <script>
@@ -1114,17 +1114,53 @@ jobs:
         }
 
         function formatStockholmTime(date = new Date()) {
-            return date.toLocaleTimeString('sv-SE', {
+            const timeStr = date.toLocaleTimeString('sv-SE', {
                 timeZone: STOCKHOLM_TZ,
                 hour: '2-digit',
                 minute: '2-digit'
             });
+            const tzPart = new Intl.DateTimeFormat('sv-SE', {
+                timeZone: STOCKHOLM_TZ,
+                timeZoneName: 'short'
+            }).formatToParts(date).find(p => p.type === 'timeZoneName');
+            return tzPart ? `${timeStr} (${tzPart.value})` : timeStr;
         }
 
         function formatStockholmDate(dateInput) {
             return new Date(dateInput).toLocaleDateString('sv-SE', {
                 timeZone: STOCKHOLM_TZ
             });
+        }
+
+        function formatStockholmIso(dateInput = new Date()) {
+            const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+            if (isNaN(d.getTime())) return formatStockholmIso(new Date());
+            const parts = new Intl.DateTimeFormat('sv-SE', {
+                timeZone: STOCKHOLM_TZ,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).formatToParts(d);
+            const get = type => (parts.find(p => p.type === type) || {}).value || '00';
+            const tzPart = new Intl.DateTimeFormat('en-US', {
+                timeZone: STOCKHOLM_TZ,
+                timeZoneName: 'shortOffset'
+            }).formatToParts(d).find(p => p.type === 'timeZoneName');
+            let offset = '+01:00';
+            if (tzPart && tzPart.value) {
+                const m = tzPart.value.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+                if (m) {
+                    const hh = m[2].padStart(2, '0');
+                    const mm = (m[3] || '00').padStart(2, '0');
+                    offset = `${m[1]}${hh}:${mm}`;
+                }
+            }
+            const hour = get('hour') === '24' ? '00' : get('hour');
+            return `${get('year')}-${get('month')}-${get('day')}T${hour}:${get('minute')}:${get('second')}${offset}`;
         }
 
         function getHeatClass(freq, isStar) {
@@ -1167,7 +1203,7 @@ jobs:
             for (const r of state.savedRows) {
                 rows.push({
                     typ: 'SPARAD',
-                    datum: r.savedAt || new Date().toISOString(),
+                    datum: r.savedAt ? formatStockholmIso(r.savedAt) : formatStockholmIso(),
                     n1: r.main[0], n2: r.main[1], n3: r.main[2], n4: r.main[3], n5: r.main[4],
                     s1: r.star[0], s2: r.star[1]
                 });
@@ -1175,7 +1211,7 @@ jobs:
             for (const r of state.playedRows) {
                 rows.push({
                     typ: 'SPELAD',
-                    datum: r.playedAt || new Date().toISOString(),
+                    datum: r.playedAt ? formatStockholmIso(r.playedAt) : formatStockholmIso(),
                     n1: r.main[0], n2: r.main[1], n3: r.main[2], n4: r.main[3], n5: r.main[4],
                     s1: r.star[0], s2: r.star[1]
                 });
@@ -1299,7 +1335,7 @@ jobs:
                         const r = data.rows[i];
                         if (!Array.isArray(r) || r.length < 9) continue;
                         const typ = String(r[0] || '').toUpperCase().trim();
-                        const datum = r[1] ? new Date(r[1]).toISOString() : new Date().toISOString();
+                        const datum = r[1] ? formatStockholmIso(r[1]) : formatStockholmIso();
                         const main = [Number(r[2]), Number(r[3]), Number(r[4]), Number(r[5]), Number(r[6])].sort((a, b) => a - b);
                         const star = [Number(r[7]), Number(r[8])].sort((a, b) => a - b);
                         if (main.some(isNaN) || star.some(isNaN)) continue;
@@ -1494,7 +1530,7 @@ jobs:
                 state.playedRows.splice(existingIdx, 1);
                 showToast('Rad borttagen från Spelade rader.');
             } else {
-                state.playedRows.unshift({ main: [...row.main], star: [...row.star], playedAt: new Date().toISOString() });
+                state.playedRows.unshift({ main: [...row.main], star: [...row.star], playedAt: formatStockholmIso() });
                 showToast('🎟️ Rad loggad under Spelade rader!');
             }
             persistPlayedRows();
@@ -1638,7 +1674,7 @@ jobs:
                 state.savedRows.splice(existingIdx, 1);
                 showToast('Rad borttagen från sparade.');
             } else {
-                state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: new Date().toISOString() });
+                state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: formatStockholmIso() });
                 showToast('⭐ Rad sparad i favoriter!');
             }
             persistSavedRows();
@@ -1650,7 +1686,7 @@ jobs:
             let added = 0;
             for (const row of state.generatedRows) {
                 if (!isRowSaved(row)) {
-                    state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: new Date().toISOString() });
+                    state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: formatStockholmIso() });
                     added++;
                 }
             }
@@ -1700,7 +1736,7 @@ jobs:
             let added = 0;
             for (const row of state.savedRows) {
                 if (!isRowPlayed(row)) {
-                    state.playedRows.unshift({ main: [...row.main], star: [...row.star], playedAt: new Date().toISOString() });
+                    state.playedRows.unshift({ main: [...row.main], star: [...row.star], playedAt: formatStockholmIso() });
                     added++;
                 }
             }
@@ -1830,8 +1866,8 @@ jobs:
 
             const payload = {
                 app: 'EurojackpotGenerator',
-                version: '5.3',
-                exportedAt: new Date().toISOString(),
+                version: '5.5',
+                exportedAt: formatStockholmIso(),
                 savedRows: savedToExport,
                 playedRows: playedToExport
             };
@@ -1920,7 +1956,7 @@ jobs:
             if (Array.isArray(parsed.savedRows)) {
                 for (const r of parsed.savedRows) {
                     if (r && Array.isArray(r.main) && Array.isArray(r.star) && r.main.length === 5 && r.star.length === 2) {
-                        const clean = { main: r.main.map(Number).sort((a, b) => a - b), star: r.star.map(Number).sort((a, b) => a - b), savedAt: r.savedAt || new Date().toISOString() };
+                        const clean = { main: r.main.map(Number).sort((a, b) => a - b), star: r.star.map(Number).sort((a, b) => a - b), savedAt: r.savedAt ? formatStockholmIso(r.savedAt) : formatStockholmIso() };
                         if (!isRowSaved(clean)) {
                             state.savedRows.push(clean);
                             addedSaved++;
@@ -1932,7 +1968,7 @@ jobs:
             if (Array.isArray(parsed.playedRows)) {
                 for (const r of parsed.playedRows) {
                     if (r && Array.isArray(r.main) && Array.isArray(r.star) && r.main.length === 5 && r.star.length === 2) {
-                        const clean = { main: r.main.map(Number).sort((a, b) => a - b), star: r.star.map(Number).sort((a, b) => a - b), playedAt: r.playedAt || new Date().toISOString() };
+                        const clean = { main: r.main.map(Number).sort((a, b) => a - b), star: r.star.map(Number).sort((a, b) => a - b), playedAt: r.playedAt ? formatStockholmIso(r.playedAt) : formatStockholmIso() };
                         if (!isRowPlayed(clean)) {
                             state.playedRows.push(clean);
                             addedPlayed++;
@@ -2188,7 +2224,7 @@ jobs:
             const row = state.systemRows[idx];
             if (!row) return;
             if (!isRowSaved(row)) {
-                state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: new Date().toISOString() });
+                state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: formatStockholmIso() });
                 persistSavedRows();
                 renderSystemRows();
                 renderSavedRows();
@@ -2200,7 +2236,7 @@ jobs:
             let added = 0;
             for (const row of state.systemRows) {
                 if (!isRowSaved(row)) {
-                    state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: new Date().toISOString() });
+                    state.savedRows.unshift({ main: [...row.main], star: [...row.star], savedAt: formatStockholmIso() });
                     added++;
                 }
             }
